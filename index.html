@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MyWalletApp">
+<meta name="theme-color" content="#e8a923">
+<meta name="description" content="Controle seus investimentos e acompanhe seu rumo ao milhão">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-96.png">
+<title>My Wallet, My Future</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090c;--s1:#0d1219;--s2:#111920;--s3:#141f2a;
+  --bd:#182030;--bd2:#1e2a3a;
+  --gold:#e8a923;--green:#22c55e;--blue:#60a5fa;
+  --orange:#fb923c;--purple:#a78bfa;--pink:#f472b6;--teal:#2dd4bf;
+  --red:#f87171;--muted:#3d5066;--sub:#6b839a;--text:#dce9f5;
+  --nav-h:64px;--hdr-h:64px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);font-family:'Sora',sans-serif;color:var(--text);overscroll-behavior:none}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:4px;background:var(--bd);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);cursor:pointer}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+
+/* Layout */
+#app{display:flex;flex-direction:column;height:100%;max-width:1200px;margin:0 auto;position:relative}
+#header{flex-shrink:0;height:var(--hdr-h);background:var(--s1);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:relative;z-index:20}
+#page{flex:1;overflow-y:auto;padding:14px 12px 80px;-webkit-overflow-scrolling:touch}
+#navbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:1200px;height:var(--nav-h);background:var(--s1);border-top:1px solid var(--bd);display:flex;align-items:stretch;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+
+/* Desktop sidebar */
+@media(min-width:768px){
+  #app{flex-direction:row}
+  #header{display:none}
+  #navbar{position:static;transform:none;width:220px;flex-direction:column;height:100%;border-top:none;border-right:1px solid var(--bd);padding:0;max-width:220px}
+  #page{padding:20px 24px 24px}
+  .nb{flex-direction:row!important;justify-content:flex-start!important;padding:14px 20px!important;gap:12px!important;border-radius:10px;margin:3px 8px}
+  .ni{font-size:20px!important}
+  .nl{font-size:13px!important;letter-spacing:0!important}
+  .ndot{display:none}
+  #desktop-logo{display:flex!important}
+  #mobile-header-content{display:none!important}
+  .nb.active{background:var(--gold)15!important}
+}
+
+/* Desktop logo sidebar */
+#desktop-logo{display:none;flex-direction:column;padding:20px 16px;border-bottom:1px solid var(--bd);margin-bottom:8px}
+
+/* Navbar buttons */
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;color:var(--muted);font-family:'Sora',sans-serif;transition:color .2s;padding:8px 4px}
+.nb.active{color:var(--gold)}
+.ni{font-size:20px;line-height:1}
+.nl{font-size:8px;text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+.ndot{width:3px;height:3px;border-radius:50%;background:var(--gold);margin-top:1px}
+
+/* Cards */
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:10px}
+.card-hero{background:linear-gradient(135deg,var(--s1),#091508);border:1px solid rgba(34,197,94,.25);border-radius:20px;padding:18px;margin-bottom:12px}
+.card-gold{background:linear-gradient(135deg,var(--s1),#1a1505);border:1px solid rgba(232,169,35,.25);border-radius:20px;padding:18px;margin-bottom:12px}
+
+/* Grids */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+@media(min-width:768px){.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:repeat(4,1fr)}}
+
+/* Metric card */
+.mc{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:10px 8px;text-align:center}
+.ml{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.mv{font-size:13px;font-weight:700}
+
+/* Progress */
+.pt{background:var(--bd);border-radius:99px;overflow:hidden}
+.pb{height:100%;border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+
+/* Tags */
+.tag{border-radius:6px;padding:2px 8px;font-size:10px;font-weight:600;display:inline-block}
+
+/* Ativo card */
+.ac{background:var(--s2);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:8px;transition:border-color .15s;cursor:pointer}
+.ac:hover,.ac:active{border-color:var(--gold)}
+.alert80{border-radius:10px;padding:8px 12px;font-size:11px;margin-top:8px}
+
+/* Buttons */
+.btn{border:none;border-radius:10px;padding:9px 16px;font-weight:700;font-size:12px;cursor:pointer;font-family:'Sora',sans-serif;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:scale(.97)}
+.bg{background:var(--gold);color:#07090c}
+.bb{background:var(--blue);color:#fff}
+.bge{background:var(--green);color:#07090c}
+.bor{background:var(--orange);color:#fff}
+.bpu{background:var(--purple);color:#fff}
+.bgh{background:var(--bd);color:var(--sub)}
+.bred{background:#1f0f0f;color:var(--red);border:1px solid rgba(248,113,113,.3)}
+
+/* Stepper */
+.stepper{display:flex;align-items:center;gap:10px;background:var(--bd);border-radius:10px;padding:8px 14px}
+.step-btn{background:var(--s1);border:1px solid var(--bd);color:var(--text);border-radius:7px;width:32px;height:32px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif}
+.step-val{font-size:18px;font-weight:700;min-width:40px;text-align:center}
+
+/* Modal */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;display:flex;flex-direction:column;justify-content:flex-end}
+@media(min-width:768px){.mo{justify-content:center;align-items:center;padding:20px}}
+.mb{background:var(--s1);border-radius:22px 22px 0 0;border:1px solid var(--bd);padding:20px;max-height:92vh;overflow-y:auto;width:100%}
+@media(min-width:768px){.mb{border-radius:20px;max-width:480px;max-height:85vh}}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.mt{font-size:15px;font-weight:700}
+.mx{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;padding:0}
+
+/* Form fields */
+.fi{margin-bottom:12px}
+.fl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:5px;display:block}
+.fn{width:100%;background:#080d12;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;color:var(--text);font-size:14px;outline:none;font-family:'Sora',sans-serif;transition:border-color .2s}
+.fn:focus{border-color:var(--gold)}
+.fn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* Misc */
+.sep{border:none;border-top:1px solid var(--bd);margin:12px 0}
+.hint{border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:11px;line-height:1.6}
+.empty{text-align:center;padding:32px 20px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center}
+.badge{font-size:10px;color:var(--muted);background:var(--bd);border-radius:99px;padding:1px 7px}
+
+/* Chart */
+.chart-wrap{background:var(--bg);border-radius:14px;padding:12px;overflow:hidden}
+.chart-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.leg{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--sub)}
+.leg-dot{width:8px;height:8px;border-radius:50%}
+
+/* Toast */
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--s3);border:1px solid var(--bd2);color:var(--text);border-radius:12px;padding:10px 20px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;z-index:200;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Section header */
+.sec-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.sec-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+
+/* Type selector */
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.type-btn{background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-family:'Sora',sans-serif;transition:all .2s}
+.type-btn.sel{border-color:var(--gold);background:rgba(232,169,35,.1)}
+.type-btn .ti{font-size:20px;display:block;margin-bottom:3px}
+.type-btn .tl{font-size:10px;color:var(--sub);font-weight:600}
+.type-btn.sel .tl{color:var(--gold)}
+
+/* Desktop grid for cards */
+@media(min-width:768px){
+  .cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cards-grid .ac{margin-bottom:0}
+}
+
+/* Sync badge */
+#sync-status{font-size:10px;padding:4px 10px;border-radius:99px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER MOBILE -->
+  <div id="header">
+    <div id="mobile-header-content" style="display:flex;justify-content:space-between;align-items:center;width:100%">
+      <div>
+        <div style="font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase">My Wallet, My Future</div>
+        <div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--gold);line-height:1">My Future</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span id="sync-status" style="background:var(--bd);color:var(--sub)">💾 Local</span>
+        <div style="text-align:right">
+          <div style="font-size:9px;color:var(--muted)">patrimônio</div>
+          <div id="hdrTotal" style="font-size:16px;font-weight:700;color:var(--green)">R$ 0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVBAR / SIDEBAR -->
+  <div id="navbar">
+    <div id="desktop-logo">
+      <div style="font-family:'Playfair Display',serif;font-size:14px;color:var(--gold);line-height:1.2">My Wallet,<br>My Future</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px" id="desktopMes"></div>
+      <div style="margin-top:8px;font-size:11px;color:var(--green);font-weight:700" id="desktopTotal">R$ 0</div>
+    </div>
+    <button class="nb" onclick="goTab('resumo')" id="n-resumo"><span class="ni">🎯</span><span class="nl">Resumo</span></button>
+    <button class="nb" onclick="goTab('ativos')" id="n-ativos"><span class="ni">💼</span><span class="nl">Ativos</span></button>
+    <button class="nb" onclick="goTab('consorcio')" id="n-consorcio"><span class="ni">💳</span><span class="nl">Consórcio</span></button>
+    <button class="nb" onclick="goTab('evolucao')" id="n-evolucao"><span class="ni">📈</span><span class="nl">Evolução</span></button>
+    <button class="nb" onclick="goTab('orcamento')" id="n-orcamento"><span class="ni">💵</span><span class="nl">Orçamento</span></button>
+    <button class="nb" onclick="goTab('config')" id="n-config"><span class="ni">⚙️</span><span class="nl">Config</span></button>
+  </div>
+
+  <!-- PAGE CONTENT -->
+  <div id="page"></div>
+</div>
+
+<!-- MODAL -->
+<div class="mo" id="modal" style="display:none" onclick="bgClose(event)">
+  <div class="mb" id="mbox"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ─── CONSTANTES DE TIPOS DE INVESTIMENTO ─────────────────────────────────────
+const SELIC_ANUAL = 14.75; // % ao ano — atualize em Configurações
+
+const TIPOS = {
+  fii:      { nome:'Fundos Imobiliários', icon:'🏢', cor:'#e8a923', hasCotas:true,  hasRenda:true,  hasTaxa:false, hasVenc:false, hasTaxaAnual:false },
+  acao:     { nome:'Ações',               icon:'📈', cor:'#60a5fa', hasCotas:true,  hasRenda:true,  hasTaxa:false, hasVenc:false, hasTaxaAnual:false },
+  cdb:      { nome:'CDB',                 icon:'🏦', cor:'#fb923c', hasCotas:false, hasRenda:true,  hasTaxa:true,  hasVenc:true,  hasTaxaAnual:true  },
+  lci:      { nome:'LCI',                 icon:'🏠', cor:'#2dd4bf', hasCotas:false, hasRenda:true,  hasTaxa:true,  hasVenc:true,  hasTaxaAnual:true  },
+  lca:      { nome:'LCA',                 icon:'🌾', cor:'#a78bfa', hasCotas:false, hasRenda:true,  hasTaxa:true,  hasVenc:true,  hasTaxaAnual:true  },
+  tesouro:  { nome:'Tesouro Direto',      icon:'🏛️', cor:'#f472b6', hasCotas:false, hasRenda:true,  hasTaxa:true,  hasVenc:true,  hasTaxaAnual:true  },
+  fundo:    { nome:'Fundos de Investim.', icon:'📦', cor:'#4ade80', hasCotas:false, hasRenda:true,  hasTaxa:true,  hasVenc:false, hasTaxaAnual:false },
+  cripto:   { nome:'Criptomoedas',        icon:'₿',  cor:'#fbbf24', hasCotas:true,  hasRenda:false, hasTaxa:false, hasVenc:false, hasTaxaAnual:false },
+  poupanca: { nome:'Poupança',            icon:'🐷', cor:'#86efac', hasCotas:false, hasRenda:true,  hasTaxa:true,  hasVenc:false, hasTaxaAnual:false },
+  outro:    { nome:'Outro',               icon:'💰', cor:'#94a3b8', hasCotas:false, hasRenda:true,  hasTaxa:false, hasVenc:false, hasTaxaAnual:false },
+};
+
+// ─── STORAGE ──────────────────────────────────────────────────────────────────
+const SK = 'mywallet_future_v1';
+function loadState(){ try{ const r=localStorage.getItem(SK); return r?JSON.parse(r):null }catch{ return null } }
+function saveState(){ try{ localStorage.setItem(SK,JSON.stringify(S)) }catch{} }
+
+// ─── DEFAULT STATE ────────────────────────────────────────────────────────────
+function defState(){
+  return{
+    meta10anos: 1000000,
+    selicAnual: 14.75,
+    ativos:[
+      {id:'f1',tipo:'fii', nome:'RZAG11',qtdCotas:0,precoAtual:9.11, dy:16.58,taxaMensal:0,taxaAnual:0,referencia:'',vencimento:'',metaItem:0,valorInvestido:0,precoMedio:0,totalInvestidoCotas:0},
+      {id:'f2',tipo:'fii', nome:'CPTS11',qtdCotas:0,precoAtual:8.15, dy:12.86,taxaMensal:0,taxaAnual:0,referencia:'',vencimento:'',metaItem:0,valorInvestido:0,precoMedio:0,totalInvestidoCotas:0},
+      {id:'f3',tipo:'fii', nome:'MCRE11',qtdCotas:0,precoAtual:9.56, dy:13.76,taxaMensal:0,taxaAnual:0,referencia:'',vencimento:'',metaItem:0,valorInvestido:0,precoMedio:0,totalInvestidoCotas:0},
+      {id:'a1',tipo:'acao',nome:'ALOS3', qtdCotas:0,precoAtual:28.04,dy:8.04, taxaMensal:0,taxaAnual:0,referencia:'',vencimento:'',metaItem:0,valorInvestido:0,precoMedio:0,totalInvestidoCotas:0},
+      {id:'a2',tipo:'acao',nome:'BBSE3', qtdCotas:0,precoAtual:35.00,dy:9.50, taxaMensal:0,taxaAnual:0,referencia:'',vencimento:'',metaItem:0,valorInvestido:0,precoMedio:0,totalInvestidoCotas:0},
+      {id:'a3',tipo:'acao',nome:'CURY3', qtdCotas:0,precoAtual:12.00,dy:13.77,taxaMensal:0,taxaAnual:0,referencia:'',vencimento:'',metaItem:0,valorInvestido:0,precoMedio:0,totalInvestidoCotas:0},
+    ],
+    consorcio:{
+      parcelaMensal:338, cdbAcumulado:0, rendaCDB:0, metaCDB:1200000,
+      cotas:[
+        {id:'c1',nome:'Carta 1',valorCota:100000,parcelasPagas:4,parcelaMensal:338},
+        {id:'c2',nome:'Carta 2',valorCota:100000,parcelasPagas:4,parcelaMensal:338},
+      ]
+    },
+    historico:[],
+    rendimentos:[],
+    orcamento:{
+      rendaPrincipal:0,
+      rendaComplementar:[],
+      gastos:[]
+    }
+  };
+}
+
+let S={}, tab='resumo', uid=Date.now();
+function nid(){ return 'x'+(uid++) }
+
+function migrateState(s){
+  if(!s) return s;
+  if(!s.selicAnual) s.selicAnual = SELIC_ANUAL;
+  // Migra parcelaMensal global para cada cota individual
+  var globalParcela=s.consorcio&&s.consorcio.parcelaMensal?s.consorcio.parcelaMensal:338;
+  ((s.consorcio||{}).cotas||[]).forEach(function(cota){
+    if(!cota.parcelaMensal) cota.parcelaMensal=globalParcela;
+  });
+  (s.ativos||[]).forEach(function(a){
+    if(a.taxaAnual===undefined)       a.taxaAnual=0;
+    if(a.referencia===undefined)      a.referencia='';
+    if(a.precoMedio===undefined)      a.precoMedio=0;
+    if(a.totalInvestidoCotas===undefined) a.totalInvestidoCotas=0;
+  });
+  return s;
+}
+
+// ─── FORMAT ───────────────────────────────────────────────────────────────────
+const Rfmt=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2});
+const fmt=v=>Rfmt.format(v||0);
+function fmtK(v){if(!v)return'R$ 0';if(v>=1e6)return'R$ '+(v/1e6).toFixed(2)+'M';if(v>=1e3)return'R$ '+(v/1e3).toFixed(1)+'k';return fmt(v)}
+function pct(a,b){return b>0?Math.min(100,(a/b)*100):0}
+function mesStr(){return new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}
+function mesKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function mesLabel(k){const[y,m]=k.split('-');return new Date(+y,+m-1,1).toLocaleDateString('pt-BR',{month:'short',year:'2-digit'})}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500) }
+
+// ─── CALC ─────────────────────────────────────────────────────────────────────
+function ativoValor(a){
+  const T=TIPOS[a.tipo];
+  if(T.hasCotas) return (a.qtdCotas||0)*(a.precoAtual||0);
+  return a.valorInvestido||0;
+}
+function ativoRenda(a){
+  const T=TIPOS[a.tipo];
+  if(T.hasTaxaAnual && (a.taxaAnual||0)>0){
+    var selic=S.selicAnual||SELIC_ANUAL;
+    var taxaEfAnual=(a.taxaAnual/100)*selic;
+    var taxaMes=(Math.pow(1+taxaEfAnual/100,1/12)-1)*100;
+    return (a.valorInvestido||0)*taxaMes/100;
+  }
+  if(T.hasTaxa) return (a.valorInvestido||0)*(a.taxaMensal||0)/100;
+  return ativoValor(a)*(a.dy||0)/100/12;
+}
+function totals(){
+  const byTipo={};
+  Object.keys(TIPOS).forEach(t=>{ byTipo[t]={acum:0,renda:0} });
+  S.ativos.forEach(a=>{ byTipo[a.tipo].acum+=ativoValor(a); byTipo[a.tipo].renda+=ativoRenda(a) });
+  const totalAcum=S.ativos.reduce((s,a)=>s+ativoValor(a),0)+(S.consorcio.cdbAcumulado||0);
+  const totalRenda=S.ativos.reduce((s,a)=>s+ativoRenda(a),0)+(S.consorcio.rendaCDB||0);
+  return{byTipo,totalAcum,totalRenda};
+}
+
+// ─── PROGRESS BAR ─────────────────────────────────────────────────────────────
+function pbar(v,m,c,h=6){const p=pct(v,m);return`<div class="pt" style="height:${h}px"><div class="pb" style="width:${p}%;background:${c};height:100%;box-shadow:0 0 8px ${c}44"></div></div>`}
+
+// ─── HISTORY ─────────────────────────────────────────────────────────────────
+function registrarMes(){
+  const t=totals(), mk=mesKey();
+  const entry={mes:mk,total:Math.round(t.totalAcum),renda:Math.round(t.totalRenda)};
+  Object.keys(TIPOS).forEach(tp=>{ entry[tp]=Math.round(t.byTipo[tp].acum) });
+  entry.consorcio=Math.round(S.consorcio.cdbAcumulado||0);
+  const idx=S.historico.findIndex(h=>h.mes===mk);
+  if(idx>=0)S.historico[idx]=entry; else S.historico.push(entry);
+  S.historico.sort((a,b)=>a.mes.localeCompare(b.mes));
+  saveState(); toast('✅ Mês de '+mesStr()+' registrado!'); render();
+}
+
+// ─── CHART SVG ────────────────────────────────────────────────────────────────
+function buildChart(keys,colors,labels){
+  const h=S.historico;
+  if(h.length<2) return`<div style="padding:24px;text-align:center;color:var(--muted);font-size:12px">📊 Registre pelo menos 2 meses para ver o gráfico</div>`;
+  const W=440,H=170,PL=44,PR=8,PT=10,PB=28,W2=W-PL-PR,H2=H-PT-PB;
+  const allV=h.flatMap(e=>keys.map(k=>e[k]||0));
+  const maxV=Math.max(...allV,1);
+  const xS=i=>PL+(i/(h.length-1))*W2;
+  const yS=v=>PT+H2-(v/maxV)*H2;
+  let svg='';
+  // Grid lines
+  [0,.5,1].forEach(f=>{
+    const v=maxV*f,y=yS(v);
+    svg+=`<line x1="${PL}" y1="${y.toFixed(1)}" x2="${W-PR}" y2="${y.toFixed(1)}" stroke="#182030" stroke-width="1"/>`;
+    svg+=`<text x="${PL-4}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="8" fill="#3d5066">${fmtK(v)}</text>`;
+  });
+  // Lines
+  keys.forEach((k,ki)=>{
+    const pts=h.map((e,i)=>`${xS(i).toFixed(1)},${yS(e[k]||0).toFixed(1)}`).join(' ');
+    svg+=`<polyline points="${pts}" fill="none" stroke="${colors[ki]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    h.forEach((e,i)=>{ svg+=`<circle cx="${xS(i).toFixed(1)}" cy="${yS(e[k]||0).toFixed(1)}" r="3" fill="${colors[ki]}"/>`; });
+  });
+  // X labels
+  h.forEach((e,i)=>{
+    if(i===0||i===h.length-1||(h.length<=8))
+      svg+=`<text x="${xS(i).toFixed(1)}" y="${H-4}" text-anchor="middle" font-size="8" fill="#3d5066">${mesLabel(e.mes)}</text>`;
+  });
+  const legend=keys.map((k,i)=>`<div class="leg"><div class="leg-dot" style="background:${colors[i]}"></div>${labels[i]}</div>`).join('');
+  return`<div class="chart-wrap"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${svg}</svg><div class="chart-legend">${legend}</div></div>`;
+}
+
+// ─── ATIVO CARD ───────────────────────────────────────────────────────────────
+function ativoCard(a){
+  var T=TIPOS[a.tipo], val=ativoValor(a), renda=ativoRenda(a);
+  var p=pct(val,a.metaItem), falta=Math.max(0,(a.metaItem||0)-val);
+  var alerta=a.metaItem>0&&p>=80&&p<100, atingiu=a.metaItem>0&&p>=100;
+
+  // renda label
+  var rendaLabel='';
+  if(T.hasTaxaAnual && (a.taxaAnual||0)>0){
+    var selic=S.selicAnual||SELIC_ANUAL;
+    var taxaEf=((a.taxaAnual/100)*selic).toFixed(2);
+    rendaLabel=a.taxaAnual+'% do CDI \u00b7 '+taxaEf+'% a.a.'+(a.referencia?' \u00b7 '+a.referencia:'');
+  } else if(T.hasTaxa){
+    rendaLabel=(a.taxaMensal||0)+'%/m\u00eas';
+  } else {
+    rendaLabel='DY '+(a.dy||0)+'%/ano';
+  }
+
+  // preco medio
+  var temPM=T.hasCotas&&(a.qtdCotas||0)>0&&(a.precoMedio||0)>0;
+  var varPM=temPM?((a.precoAtual-a.precoMedio)/a.precoMedio*100):0;
+  var corPM=varPM>=0?'var(--green)':'var(--red)';
+  var sinalPM=varPM>=0?'+':'';
+
+  // col1
+  var col1;
+  if(T.hasCotas){
+    col1='<div style="background:'+T.cor+'22;border-radius:10px;padding:8px">'
+      +'<div style="font-size:8px;color:var(--muted);text-transform:uppercase">Pre\u00e7o Atual</div>'
+      +'<div style="font-size:12px;font-weight:700;color:'+T.cor+';margin-top:2px">'+fmt(a.precoAtual)+'</div>'
+      +(temPM?'<div style="font-size:9px;margin-top:1px;color:'+corPM+'">PM '+fmt(a.precoMedio)+' ('+sinalPM+varPM.toFixed(1)+'%)</div>':'')
+      +'</div>';
+  } else {
+    col1='<div style="background:'+T.cor+'22;border-radius:10px;padding:8px">'
+      +'<div style="font-size:8px;color:var(--muted);text-transform:uppercase">Investido</div>'
+      +'<div style="font-size:12px;font-weight:700;color:'+T.cor+';margin-top:2px">'+fmtK(a.valorInvestido||0)+'</div>'
+      +(T.hasTaxaAnual&&(a.taxaAnual||0)>0?'<div style="font-size:9px;color:var(--orange);margin-top:1px">'+a.taxaAnual+'% CDI</div>':'')
+      +'</div>';
+  }
+
+  // col2 renda
+  var col2='<div style="background:#22c55e22;border-radius:10px;padding:8px">'
+    +'<div style="font-size:8px;color:var(--muted);text-transform:uppercase">Renda/m\u00eas</div>'
+    +'<div style="font-size:12px;font-weight:700;color:'+(renda>0?'var(--green)':'var(--muted)')+';margin-top:2px">'+(renda>0?fmt(renda):'—')+'</div>'
+    +'</div>';
+
+  // col3
+  var col3;
+  if(T.hasCotas){
+    col3='<div style="background:#18203080;border-radius:10px;padding:8px">'
+      +'<div style="font-size:8px;color:var(--muted);text-transform:uppercase">Cotas</div>'
+      +'<div style="font-size:18px;font-weight:700;color:'+T.cor+';margin-top:1px">'+(a.qtdCotas||0)+'</div>'
+      +(temPM?'<div style="font-size:8px;color:var(--muted)">'+fmt(a.totalInvestidoCotas||0)+' inv.</div>':'')
+      +'</div>';
+  } else {
+    var lbl=T.hasTaxaAnual&&(a.taxaAnual||0)>0?'% CDI':T.hasTaxa?'Taxa/m\u00eas':'Tipo';
+    var val2=T.hasTaxaAnual&&(a.taxaAnual||0)>0?a.taxaAnual+'%':T.hasTaxa?(a.taxaMensal||0)+'%':T.nome.split(' ')[0];
+    col3='<div style="background:#18203080;border-radius:10px;padding:8px">'
+      +'<div style="font-size:8px;color:var(--muted);text-transform:uppercase">'+lbl+'</div>'
+      +'<div style="font-size:12px;font-weight:700;color:var(--sub);margin-top:2px">'+val2+'</div>'
+      +'</div>';
+  }
+
+  // stepper + botao aportar (so para cotas)
+  var stepperHtml='';
+  if(T.hasCotas){
+    var corBtn=['#e8a923','#22c55e'].includes(T.cor)?'#07090c':'#fff';
+    var mb=a.metaItem>0?'10px':'0';
+    stepperHtml='<div style="display:flex;gap:8px;margin-bottom:'+mb+'">'
+      +'<div class="stepper" style="flex:1">'
+      +'<span style="font-size:11px;color:var(--sub);flex:1">Cotas:</span>'
+      +'<button class="step-btn" onclick="event.stopPropagation();adjCotas(\''+a.id+'\',-1)">\u2212</button>'
+      +'<span class="step-val" style="color:'+T.cor+'">'+(a.qtdCotas||0)+'</span>'
+      +'<button class="step-btn" style="background:'+T.cor+';color:'+corBtn+';border:none" onclick="event.stopPropagation();adjCotas(\''+a.id+'\',1)">+</button>'
+      +'</div>'
+      +'<button onclick="event.stopPropagation();openAporte(\''+a.id+'\')" '
+      +'style="background:#22c55e22;border:1px solid #22c55e55;color:var(--green);border-radius:10px;'
+      +'padding:8px 14px;cursor:pointer;font-size:12px;font-weight:700;'
+      +'font-family:\'Sora\',sans-serif;white-space:nowrap;flex-shrink:0">'
+      +'\ud83d\udcb0 Aportar</button>'
+      +'</div>';
+  }
+
+  // meta bar
+  var metaHtml='';
+  if(a.metaItem>0){
+    metaHtml=pbar(val,a.metaItem,T.cor,5)
+      +'<div class="row" style="margin-top:5px">'
+      +'<span style="font-size:10px;color:var(--sub)">'+p.toFixed(1)+'% da meta</span>'
+      +'<span style="font-size:10px;color:var(--muted)">faltam '+fmtK(falta)+'</span>'
+      +'</div>'
+      +(alerta?'<div class="alert80" style="background:'+T.cor+'15;border:1px solid '+T.cor+'35;color:'+T.cor+'">\ud83c\udfaf Quase l\u00e1! '+(100-p).toFixed(1)+'% para atingir a meta!</div>':'')
+      +(atingiu?'<div class="alert80" style="background:var(--gold)15;border:1px solid var(--gold)35;color:var(--gold)">\ud83c\udfc6 Meta atingida! Parab\u00e9ns!</div>':'');
+  }
+
+  return '<div class="ac" onclick="editAtivo(\''+a.id+'\')">'
+    +'<div class="row" style="margin-bottom:10px">'
+    +'<div>'
+    +'<div style="display:flex;align-items:center;gap:6px">'
+    +'<span style="font-size:15px">'+T.icon+'</span>'
+    +'<span style="font-size:16px;font-weight:700;color:'+T.cor+'">'+a.nome+'</span>'
+    +'<span class="badge">'+T.nome.split(' ')[0]+'</span>'
+    +'</div>'
+    +'<div style="font-size:10px;color:var(--sub);margin-top:2px">'+rendaLabel+' \u00b7 toque para editar</div>'
+    +'</div>'
+    +'<div style="text-align:right">'
+    +'<div style="font-size:9px;color:var(--muted)">valor total</div>'
+    +'<div style="font-size:15px;font-weight:700;color:'+(val>0?'var(--text)':'var(--muted)')+'">'+( val>0?fmtK(val):'—')+'</div>'
+    +'</div>'
+    +'</div>'
+    +'<div class="g3" style="margin-bottom:10px">'+col1+col2+col3+'</div>'
+    +stepperHtml
+    +metaHtml
+    +'</div>';
+}
+
+// ─── RENDER TABS ─────────────────────────────────────────────────────────────
+function render(){
+  const t=totals();
+  // Update header
+  document.getElementById('hdrTotal').textContent=fmtK(t.totalAcum);
+  const dm=document.getElementById('desktopMes'); if(dm)dm.textContent=mesStr();
+  const dt=document.getElementById('desktopTotal'); if(dt)dt.textContent=fmtK(t.totalAcum);
+  // Navbar active
+  document.querySelectorAll('.nb').forEach(b=>{b.classList.remove('active');const d=b.querySelector('.ndot');if(d)d.remove()});
+  const na=document.getElementById('n-'+tab);
+  if(na){na.classList.add('active');const d=document.createElement('div');d.className='ndot';na.appendChild(d);}
+  // Render page
+  const p=document.getElementById('page');
+  if(tab==='resumo') p.innerHTML=renderResumo(t);
+  else if(tab==='ativos') p.innerHTML=renderAtivos(t);
+  else if(tab==='consorcio') p.innerHTML=renderConsorcio(t);
+  else if(tab==='evolucao') p.innerHTML=renderEvolucao(t);
+  else if(tab==='orcamento') p.innerHTML=renderOrcamento();
+  else if(tab==='config') p.innerHTML=renderConfig();
+}
+
+// ─── RESUMO ───────────────────────────────────────────────────────────────────
+function renderResumo(t){
+  const prog=pct(t.totalAcum,S.meta10anos), falta=Math.max(0,S.meta10anos-t.totalAcum);
+  const rendaAnual=t.totalRenda*12;
+  // Grupos de tipo para exibir
+  const grupos=[
+    {tps:['fii'],icon:'🏢',nome:'FIIs',cor:'#e8a923',tab:'ativos'},
+    {tps:['acao'],icon:'📈',nome:'Ações',cor:'#60a5fa',tab:'ativos'},
+    {tps:['cdb','lci','lca','tesouro','fundo','poupanca'],icon:'🏦',nome:'Renda Fixa',cor:'#fb923c',tab:'ativos'},
+    {tps:['cripto'],icon:'₿',nome:'Cripto',cor:'#fbbf24',tab:'ativos'},
+    {tps:['outro'],icon:'💰',nome:'Outros',cor:'#94a3b8',tab:'ativos'},
+  ].map(g=>{
+    const acum=g.tps.reduce((s,tp)=>s+(t.byTipo[tp]?.acum||0),0);
+    const renda=g.tps.reduce((s,tp)=>s+(t.byTipo[tp]?.renda||0),0);
+    const count=S.ativos.filter(a=>g.tps.includes(a.tipo)).length;
+    return{...g,acum,renda,count};
+  }).filter(g=>g.count>0||['🏢','📈'].includes(g.icon));
+
+  return`
+    <div class="card-hero">
+      <div class="row" style="margin-bottom:14px">
+        <div>
+          <div style="font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px">Meta 10 Anos</div>
+          <div style="font-family:'Playfair Display',serif;font-size:28px;color:var(--gold)">${fmtK(S.meta10anos)}</div>
+        </div>
+        <button class="btn bgh" onclick="openMetaModal()" style="font-size:11px">✏️ Editar</button>
+      </div>
+      ${pbar(t.totalAcum,S.meta10anos,'var(--green)',8)}
+      <div class="row" style="margin-top:7px">
+        <span style="font-size:10px;color:var(--sub)">${prog.toFixed(1)}% atingido</span>
+        <span style="font-size:10px;color:var(--muted)">faltam ${fmtK(falta)}</span>
+      </div>
+    </div>
+
+    <div class="g4" style="margin-bottom:12px">
+      <div class="mc"><div class="ml">Patrimônio</div><div class="mv" style="color:var(--green);font-size:12px">${fmtK(t.totalAcum)}</div></div>
+      <div class="mc"><div class="ml">Renda/mês</div><div class="mv" style="color:var(--green);font-size:12px">${t.totalRenda>0?fmt(t.totalRenda):'—'}</div></div>
+      <div class="mc"><div class="ml">Renda/ano</div><div class="mv" style="color:var(--gold);font-size:12px">${rendaAnual>0?fmtK(rendaAnual):'—'}</div></div>
+      <div class="mc"><div class="ml">Ativos</div><div class="mv" style="color:var(--text)">${S.ativos.length}</div></div>
+    </div>
+
+    ${grupos.map(g=>`
+      <div class="card" onclick="goTab('ativos')" style="cursor:pointer;margin-bottom:8px">
+        <div class="row" style="margin-bottom:${g.acum>0?'8px':'0'}">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:18px">${g.icon}</span>
+            <div>
+              <div style="font-weight:700;color:${g.cor};font-size:13px">${g.nome}</div>
+              <div style="font-size:10px;color:var(--muted)">${g.count} ativo${g.count!==1?'s':''}</div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:14px;font-weight:700;color:${g.acum>0?g.cor:'var(--muted)'}">${g.acum>0?fmtK(g.acum):'—'}</div>
+            ${g.renda>0?`<div style="font-size:10px;color:var(--green)">renda ${fmt(g.renda)}/mês</div>`:''}
+          </div>
+        </div>
+        ${g.acum>0&&S.meta10anos>0?pbar(g.acum,S.meta10anos,g.cor,3):''}
+      </div>
+    `).join('')}
+
+    <!-- Consórcio no resumo -->
+    <div class="card" onclick="goTab('consorcio')" style="cursor:pointer;margin-bottom:12px">
+      <div class="row">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:18px">💳</span>
+          <div>
+            <div style="font-weight:700;color:var(--green);font-size:13px">Consórcio / CDB</div>
+            <div style="font-size:10px;color:var(--muted)">${(S.consorcio.cotas||[]).length} cartas</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:14px;font-weight:700;color:${S.consorcio.cdbAcumulado>0?'var(--green)':'var(--muted)'}">${S.consorcio.cdbAcumulado>0?fmtK(S.consorcio.cdbAcumulado):'—'}</div>
+          ${S.consorcio.rendaCDB>0?`<div style="font-size:10px;color:var(--green)">renda ${fmt(S.consorcio.rendaCDB)}/mês</div>`:''}
+        </div>
+      </div>
+    </div>
+
+    <!-- Relatório rápido -->
+    <div class="card">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">📋 Relatório Anual</div>
+      <div class="card-gold" style="text-align:center;margin-bottom:12px">
+        <div style="font-size:10px;color:var(--muted);margin-bottom:4px">TOTAL RENDA EM ${new Date().getFullYear()}</div>
+        <div style="font-family:'Playfair Display',serif;font-size:32px;color:var(--green)">${rendaAnual>0?fmtK(rendaAnual):'—'}</div>
+        <div style="font-size:11px;color:var(--sub);margin-top:4px">${t.totalRenda>0?fmt(t.totalRenda)+'/mês':'Comece a investir para ver sua renda'}</div>
+      </div>
+      <div class="row" style="gap:8px">
+        <button class="btn bge" onclick="registrarMes()" style="flex:1;padding:11px">💾 Registrar mês</button>
+        <button class="btn bg" onclick="exportarWA()" style="flex:1;padding:11px">📲 WhatsApp</button>
+      </div>
+    </div>
+  `;
+}
+
+// ─── ATIVOS ───────────────────────────────────────────────────────────────────
+function renderAtivos(t){
+  // Group by tipo
+  const grupos=Object.entries(TIPOS).map(([tp,T])=>{
+    const ativos=S.ativos.filter(a=>a.tipo===tp);
+    return{tp,T,ativos};
+  }).filter(g=>g.ativos.length>0);
+
+  const totalAtivos=S.ativos.reduce((s,a)=>s+ativoValor(a),0);
+  const totalRenda=S.ativos.reduce((s,a)=>s+ativoRenda(a),0);
+
+  return`
+    <div class="sec-hdr">
+      <div class="sec-title">
+        <span>💼</span>
+        <span style="color:var(--text)">Meus Ativos</span>
+        <span class="badge">${S.ativos.length}</span>
+      </div>
+      <button class="btn bg" onclick="openAddAtivo()">+ Novo</button>
+    </div>
+
+    <div class="g3" style="margin-bottom:14px">
+      <div class="mc"><div class="ml">Patrimônio</div><div class="mv" style="color:var(--green)">${fmtK(totalAtivos)}</div></div>
+      <div class="mc"><div class="ml">Renda/mês</div><div class="mv" style="color:var(--green)">${totalRenda>0?fmt(totalRenda):'—'}</div></div>
+      <div class="mc"><div class="ml">Renda/ano</div><div class="mv" style="color:var(--gold)">${totalRenda>0?fmtK(totalRenda*12):'—'}</div></div>
+    </div>
+
+    <!-- Filtros de tipo -->
+    <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;-webkit-overflow-scrolling:touch">
+      <button onclick="filtrarTipo('todos')" id="ftodos" class="btn" style="background:var(--gold);color:#07090c;white-space:nowrap;flex-shrink:0;font-size:11px">Todos</button>
+      ${Object.entries(TIPOS).map(([tp,T])=>
+        S.ativos.some(a=>a.tipo===tp)?
+        `<button onclick="filtrarTipo('${tp}')" id="f${tp}" class="btn bgh" style="white-space:nowrap;flex-shrink:0;font-size:11px">${T.icon} ${T.nome.split(' ')[0]}</button>`
+        :''
+      ).join('')}
+    </div>
+
+    <div id="ativosLista" class="cards-grid">
+      ${S.ativos.length===0?
+        `<div class="empty" style="grid-column:1/-1"><div style="font-size:40px">💼</div><div style="font-size:14px;color:var(--sub);margin:8px 0">Nenhum ativo ainda</div><div style="font-size:12px">Toque em "+ Novo" para adicionar</div></div>`
+        : S.ativos.map(a=>ativoCard(a)).join('')
+      }
+    </div>
+  `;
+}
+
+function filtrarTipo(tp){
+  // Reset all filter buttons
+  document.querySelectorAll('[id^="f"]').forEach(b=>{
+    b.style.background='var(--bd)'; b.style.color='var(--sub)';
+  });
+  const active=document.getElementById('f'+tp);
+  if(active){active.style.background='var(--gold)';active.style.color='#07090c';}
+  
+  const lista=document.getElementById('ativosLista');
+  if(!lista)return;
+  if(tp==='todos'){
+    lista.innerHTML=S.ativos.map(a=>ativoCard(a)).join('');
+  } else {
+    const filtered=S.ativos.filter(a=>a.tipo===tp);
+    lista.innerHTML=filtered.length===0?
+      `<div class="empty" style="grid-column:1/-1"><div style="font-size:32px">${TIPOS[tp].icon}</div><div style="font-size:12px;margin-top:8px">Nenhum ${TIPOS[tp].nome} adicionado</div></div>`
+      :filtered.map(a=>ativoCard(a)).join('');
+  }
+}
+
+// ─── CONSÓRCIO ────────────────────────────────────────────────────────────────
+function renderConsorcio(t){
+  const cons=S.consorcio, cotas=cons.cotas||[];
+  const totalPago=cotas.reduce((s,c)=>s+((c.parcelasPagas||0)*(c.parcelaMensal||0)),0);
+  const totalCota=cotas.reduce((s,c)=>s+(c.valorCota||0),0);
+  const prog=pct(cons.cdbAcumulado,cons.metaCDB), falta=Math.max(0,(cons.metaCDB||0)-(cons.cdbAcumulado||0));
+
+  return`
+    <div class="sec-hdr">
+      <div class="sec-title"><span>💳</span><span style="color:var(--green)">Consórcio / CDB</span></div>
+      <button class="btn bge" onclick="openAddCota()">+ Carta</button>
+    </div>
+
+    <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Cartas Ativas</div>
+
+    ${cotas.length===0?`<div class="empty"><div style="font-size:32px">💳</div><div style="font-size:12px;margin-top:8px">Toque em "+ Carta" para adicionar</div></div>`:''}
+
+    ${cotas.map(c=>{
+      const vPago=(c.parcelasPagas||0)*(c.parcelaMensal||0);
+      const pCota=pct(vPago,c.valorCota||1);
+      const contemplada=c.contemplada||false;
+      return`<div class="card" style="border-color:${contemplada?'#e8a92360':'#22c55e20'};margin-bottom:8px">
+        <div class="row" style="margin-bottom:10px">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <div style="font-size:16px;font-weight:700;color:${contemplada?'var(--gold)':'var(--green)'}">${c.nome}</div>
+              ${contemplada?`<span style="background:#e8a92320;color:var(--gold);border:1px solid #e8a92340;border-radius:6px;font-size:9px;font-weight:700;padding:2px 7px">🏆 CONTEMPLADA</span>`:''}
+            </div>
+            <div style="font-size:10px;color:var(--sub)">Cota: ${fmtK(c.valorCota)}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button onclick="editCota('${c.id}')" style="background:var(--bd);border:none;color:var(--sub);border-radius:7px;padding:5px 9px;cursor:pointer">✏️</button>
+            <button onclick="delCota('${c.id}')" class="btn bred" style="padding:5px 9px">✕</button>
+          </div>
+        </div>
+        <div class="g3" style="margin-bottom:10px">
+          <div style="background:#22c55e0f;border-radius:10px;padding:8px;text-align:center"><div style="font-size:8px;color:var(--muted);text-transform:uppercase">Parcelas</div><div style="font-size:24px;font-weight:700;color:var(--green)">${c.parcelasPagas||0}</div></div>
+          <div style="background:#e8a9230f;border-radius:10px;padding:8px;text-align:center"><div style="font-size:8px;color:var(--muted);text-transform:uppercase">Pago</div><div style="font-size:12px;font-weight:700;color:var(--gold);margin-top:4px">${fmtK(vPago)}</div></div>
+          <div style="background:#18203080;border-radius:10px;padding:8px;text-align:center"><div style="font-size:8px;color:var(--muted);text-transform:uppercase">Falta</div><div style="font-size:12px;font-weight:700;color:var(--sub);margin-top:4px">${fmtK(Math.max(0,(c.valorCota||0)-vPago))}</div></div>
+        </div>
+        ${!contemplada?`
+        <div class="stepper" style="margin-bottom:10px">
+          <span style="font-size:11px;color:var(--sub);flex:1">Parcelas pagas:</span>
+          <button class="step-btn" onclick="adjParcelas('${c.id}',-1)">−</button>
+          <span class="step-val" style="color:var(--green)">${c.parcelasPagas||0}</span>
+          <button class="step-btn" style="background:var(--green);border:none;color:#07090c" onclick="adjParcelas('${c.id}',1)">+</button>
+        </div>
+        ${pbar(vPago,c.valorCota||1,'var(--green)',5)}
+        <div class="row" style="margin-top:5px;margin-bottom:10px">
+          <span style="font-size:10px;color:var(--sub)">${pCota.toFixed(1)}% quitado</span>
+          <span style="font-size:10px;color:var(--muted)">parcela ${fmt(c.parcelaMensal||0)}</span>
+        </div>
+        <button onclick="openContemplacao('${c.id}')"
+          style="width:100%;padding:11px;background:linear-gradient(135deg,#e8a923,#f59e0b);color:#07090c;border:none;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;font-family:'Sora',sans-serif">
+          🏆 Fui Contemplado!
+        </button>`
+        :`
+        <div style="background:#e8a92310;border:1px solid #e8a92325;border-radius:12px;padding:12px;text-align:center;margin-bottom:10px">
+          <div style="font-size:12px;color:var(--gold);font-weight:600;margin-bottom:4px">🏆 Carta contemplada em ${c.dataContemplacao||'—'}</div>
+          <div style="font-size:11px;color:var(--sub)">Crédito: ${fmtK(c.valorCota)} · Vendida por: ${fmtK(c.valorVenda||0)}</div>
+          ${c.cdbDestino?`<div style="font-size:11px;color:var(--green);margin-top:3px">💰 Investido no CDB: ${fmtK(c.cdbDestino)}</div>`:''}
+        </div>
+        <button onclick="reiniciarCota('${c.id}')"
+          style="width:100%;padding:11px;background:var(--bd);color:var(--sub);border:1px solid var(--bd2);border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;font-family:'Sora',sans-serif">
+          🔄 Reiniciar Nova Carta
+        </button>`}
+      </div>`;
+    }).join('')}
+
+    ${cotas.length>0?`<div class="card" style="margin-bottom:12px">
+      <div class="g3">
+        <div class="mc"><div class="ml">Total cotas</div><div class="mv" style="color:var(--text)">${fmtK(totalCota)}</div></div>
+        <div class="mc"><div class="ml">Total pago</div><div class="mv" style="color:var(--gold)">${fmtK(totalPago)}</div></div>
+        <div class="mc"><div class="ml">Parcela/mês</div><div class="mv" style="color:var(--green)">${fmt(cotas.reduce((s,c)=>s+(c.parcelaMensal||0),0))}</div></div>
+      </div>
+    </div>`:''}
+
+    ${(cons.historicoCont||[]).length>0?`
+    <div class="card" style="margin-bottom:12px;border-color:#e8a92325">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">🏆 Histórico de Contemplações</div>
+      ${(cons.historicoCont||[]).map(c=>`
+        <div style="padding:8px 0;border-bottom:1px solid var(--bd)">
+          <div class="row">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--gold)">${c.nome}</div>
+              <div style="font-size:10px;color:var(--sub)">Contemplada em ${c.dataContemplacao||'—'} · Arquivada em ${c.dataArquivamento||'—'}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:13px;font-weight:700;color:var(--green)">${fmtK(c.valorVenda||0)}</div>
+              <div style="font-size:9px;color:var(--muted)">entrou no CDB</div>
+            </div>
+          </div>
+          ${c.obs?`<div style="font-size:10px;color:var(--sub);margin-top:3px">📝 ${c.obs}</div>`:''}
+        </div>`).join('')}
+      <div class="row" style="margin-top:10px">
+        <span style="font-size:11px;color:var(--muted)">Total obtido em contemplações</span>
+        <span style="font-size:14px;font-weight:700;color:var(--gold)">${fmtK((cons.historicoCont||[]).reduce((s,c)=>s+(c.valorVenda||0),0))}</span>
+      </div>
+    </div>`:''}
+
+    <hr class="sep">
+    <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Rendimento CDB do Consórcio</div>
+    <div class="g2" style="margin-bottom:10px">
+      <div class="mc"><div class="ml">CDB Acumulado</div><div class="mv" style="color:var(--green)">${fmtK(cons.cdbAcumulado)}</div></div>
+      <div class="mc"><div class="ml">Renda/mês</div><div class="mv" style="color:${cons.rendaCDB>0?'var(--green)':'var(--muted)'}">${cons.rendaCDB>0?fmt(cons.rendaCDB):'—'}</div></div>
+    </div>
+    <div class="card">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px">Atualizar mensalmente</div>
+      ${[{l:'Parcela mensal (R$)',k:'parcelaMensal',s:1},{l:'CDB acumulado (R$)',k:'cdbAcumulado',s:100},{l:'Renda CDB mensal (R$)',k:'rendaCDB',s:1},{l:'Meta CDB (R$)',k:'metaCDB',s:1000}]
+        .map(({l,k,s})=>`<div class="fi"><label class="fl">${l}</label><input class="fn" type="number" min="0" step="${s}" value="${cons[k]||0}" oninput="updCons('${k}',this.value)"></div>`).join('')}
+    </div>
+    ${cons.metaCDB>0?`<div class="card" style="border-color:#22c55e30">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Progresso CDB → Meta</div>
+      ${pbar(cons.cdbAcumulado,cons.metaCDB,'var(--green)',8)}
+      <div class="row" style="margin-top:7px">
+        <span style="font-size:10px;color:var(--sub)">${prog.toFixed(1)}%</span>
+        <span style="font-size:10px;color:var(--muted)">faltam ${fmtK(falta)}</span>
+      </div>
+    </div>`:''}
+  `;
+}
+
+// ─── EVOLUÇÃO ─────────────────────────────────────────────────────────────────
+function renderEvolucao(t){
+  const rendaAnual=t.totalRenda*12;
+  const hLen=S.historico.length;
+  // Patrimônio + renda chart
+  const chartPatrimonio=buildChart(['total'],['#22c55e'],['Patrimônio Total']);
+  const chartCats=buildChart(
+    ['fii','acao','cdb','cripto','consorcio'],
+    ['#e8a923','#60a5fa','#fb923c','#fbbf24','#22c55e'],
+    ['FIIs','Ações','CDB/RF','Cripto','Consórcio']
+  );
+
+  return`
+    <div class="sec-hdr">
+      <div class="sec-title"><span>📈</span><span style="color:var(--text)">Evolução da Carteira</span></div>
+      <button class="btn bge" onclick="registrarMes()" style="font-size:11px">💾 Registrar mês</button>
+    </div>
+
+    <div class="g2" style="margin-bottom:14px">
+      <div class="mc"><div class="ml">Meses registrados</div><div class="mv" style="color:var(--gold)">${hLen}</div></div>
+      <div class="mc"><div class="ml">Renda/ano atual</div><div class="mv" style="color:var(--green)">${rendaAnual>0?fmtK(rendaAnual):'—'}</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:10px">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Patrimônio Total</div>
+      ${chartPatrimonio}
+    </div>
+
+    <div class="card" style="margin-bottom:10px">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Por Categoria</div>
+      ${chartCats}
+    </div>
+
+    <!-- Histórico tabela -->
+    ${hLen>0?`<div class="card">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Histórico Mensal</div>
+      ${S.historico.slice().reverse().map(h=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)">
+          <div>
+            <div style="font-size:13px;font-weight:600">${mesLabel(h.mes)}</div>
+            <div style="font-size:10px;color:var(--green)">renda ${fmt(h.renda)}/mês</div>
+          </div>
+          <div style="font-size:15px;font-weight:700;color:var(--gold)">${fmtK(h.total)}</div>
+        </div>`).join('')}
+    </div>`:`<div class="card"><div class="empty" style="padding:20px"><div style="font-size:32px">📊</div><div style="font-size:12px;margin-top:8px">Toque em "💾 Registrar mês" todo mês para ver o gráfico crescer!</div></div></div>`}
+
+    <!-- Projeção -->
+    <div class="card" style="margin-bottom:10px">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">🎯 Projeção — Se mantiver o ritmo</div>
+      ${[1,3,5,10].map(anos=>{
+        const proj=t.totalAcum*Math.pow(1.01,anos*12);
+        const rendaProj=proj*(t.totalRenda>0?(t.totalRenda/t.totalAcum)||0.01:0.01);
+        return`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)">
+          <div style="font-size:13px;color:var(--sub)">Em ${anos} ano${anos>1?'s':''}</div>
+          <div style="text-align:right">
+            <div style="font-size:14px;font-weight:700;color:var(--gold)">${fmtK(proj)}</div>
+            <div style="font-size:10px;color:var(--green)">${fmt(rendaProj)}/mês</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+// ─── ORÇAMENTO ────────────────────────────────────────────────────────────────
+function renderOrcamento(){
+  const O=S.orcamento||(S.orcamento={rendaPrincipal:0,rendaComplementar:[],gastos:[]});
+  const rendaComp=(O.rendaComplementar||[]).reduce((s,r)=>s+(r.valor||0),0);
+  const totalRenda=(O.rendaPrincipal||0)+rendaComp;
+  const totalGastos=(O.gastos||[]).reduce((s,g)=>s+(g.valor||0),0);
+  const saldo=totalRenda-totalGastos;
+  const saldoColor=saldo>=0?'var(--green)':'var(--red)';
+  const pctGastos=pct(totalGastos,totalRenda);
+  const t=totals();
+  const dispInvestir=Math.max(0,saldo);
+
+  // Group gastos by categoria
+  const cats={};
+  (O.gastos||[]).forEach(g=>{
+    const c=g.categoria||'Outros';
+    if(!cats[c])cats[c]=0;
+    cats[c]+=g.valor||0;
+  });
+
+  return`
+    <div class="sec-hdr">
+      <div class="sec-title"><span>💵</span><span style="color:var(--text)">Orçamento Mensal</span></div>
+      <div style="font-size:10px;color:var(--muted)">${mesStr()}</div>
+    </div>
+
+    <!-- SALDO CARD -->
+    <div class="card-hero" style="margin-bottom:12px">
+      <div style="text-align:center;margin-bottom:14px">
+        <div style="font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px">Saldo do Mês</div>
+        <div style="font-family:'Playfair Display',serif;font-size:36px;color:${saldoColor};line-height:1">${fmt(saldo)}</div>
+        <div style="font-size:11px;color:var(--sub);margin-top:4px">${saldo>=0?'✅ Você está no positivo':'⚠️ Gastos maiores que a renda'}</div>
+      </div>
+      <div class="g3" style="margin-bottom:12px">
+        <div class="mc"><div class="ml">Renda total</div><div class="mv" style="color:var(--green)">${fmtK(totalRenda)}</div></div>
+        <div class="mc"><div class="ml">Gastos</div><div class="mv" style="color:var(--red)">${fmtK(totalGastos)}</div></div>
+        <div class="mc"><div class="ml">Para investir</div><div class="mv" style="color:var(--gold)">${fmtK(dispInvestir)}</div></div>
+      </div>
+      <!-- Barra gastos -->
+      <div style="font-size:10px;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between">
+        <span>Comprometido dos gastos</span><span style="color:${pctGastos>90?'var(--red)':pctGastos>70?'var(--gold)':'var(--green)'}">${pctGastos.toFixed(1)}%</span>
+      </div>
+      ${pbar(totalGastos,totalRenda||1,pctGastos>90?'var(--red)':pctGastos>70?'var(--gold)':'var(--green)',8)}
+    </div>
+
+    <!-- Dica investimento -->
+    ${dispInvestir>0?`<div class="hint" style="background:var(--gold)10;border:1px solid var(--gold)25;color:var(--sub);margin-bottom:12px">
+      💡 <strong style="color:var(--gold)">Você tem ${fmt(dispInvestir)} disponível</strong> para investir este mês!
+      Seus investimentos atuais rendem <strong style="color:var(--green)">${fmt(t.totalRenda)}/mês</strong>.
+    </div>`:''}
+
+    <!-- RENDA PRINCIPAL -->
+    <div class="card" style="margin-bottom:10px">
+      <div class="row" style="margin-bottom:12px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">💼 Renda Principal</div>
+        <div style="font-size:15px;font-weight:700;color:var(--green)">${fmt(O.rendaPrincipal)}</div>
+      </div>
+      <div class="fi">
+        <label class="fl">Salário / Renda principal (R$)</label>
+        <input class="fn" type="number" min="0" step="100" value="${O.rendaPrincipal||0}"
+          oninput="S.orcamento.rendaPrincipal=Math.max(0,Number(this.value));saveState();renderOrcamentoInline()">
+      </div>
+    </div>
+
+    <!-- RENDA COMPLEMENTAR -->
+    <div class="card" style="margin-bottom:10px">
+      <div class="row" style="margin-bottom:12px">
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">💰 Renda Complementar</div>
+          <div style="font-size:10px;color:var(--green);margin-top:2px">Total: ${fmt(rendaComp)}</div>
+        </div>
+        <button class="btn bge" onclick="openAddRenda()" style="font-size:11px">+ Adicionar</button>
+      </div>
+      ${(O.rendaComplementar||[]).length===0?`<div style="text-align:center;padding:12px;color:var(--muted);font-size:12px">Freelance, aluguel, dividendos, bicos...</div>`:''}
+      ${(O.rendaComplementar||[]).map((r,i)=>`
+        <div class="row" style="padding:8px 0;border-bottom:1px solid var(--bd)">
+          <div>
+            <div style="font-size:13px;font-weight:600">${r.nome}</div>
+            <div style="font-size:10px;color:var(--sub)">${r.categoria||'Complementar'}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="font-size:14px;font-weight:700;color:var(--green)">${fmt(r.valor)}</div>
+            <button onclick="delRenda(${i})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px">✕</button>
+          </div>
+        </div>`).join('')}
+    </div>
+
+    <!-- GASTOS -->
+    <div class="card" style="margin-bottom:10px">
+      <div class="row" style="margin-bottom:12px">
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">💸 Gastos do Mês</div>
+          <div style="font-size:10px;color:var(--red);margin-top:2px">Total: ${fmt(totalGastos)}</div>
+        </div>
+        <button class="btn bred" onclick="openAddGasto()" style="font-size:11px;background:var(--red);color:#fff;border:none">+ Gasto</button>
+      </div>
+
+      <!-- Por categoria -->
+      ${Object.keys(cats).length>0?`
+        <div style="margin-bottom:12px">
+          ${Object.entries(cats).map(([cat,val])=>{
+            const catPct=pct(val,totalGastos);
+            const catColor=GASTO_CATS[cat]?.cor||'#94a3b8';
+            return`<div style="margin-bottom:8px">
+              <div class="row" style="margin-bottom:3px">
+                <span style="font-size:11px;color:var(--sub)">${GASTO_CATS[cat]?.icon||'💰'} ${cat}</span>
+                <span style="font-size:11px;font-weight:600;color:${catColor}">${fmt(val)} <span style="color:var(--muted);font-weight:400">(${catPct.toFixed(0)}%)</span></span>
+              </div>
+              ${pbar(val,totalGastos||1,catColor,4)}
+            </div>`;
+          }).join('')}
+        </div>`:''}
+
+      ${(O.gastos||[]).length===0?`<div style="text-align:center;padding:12px;color:var(--muted);font-size:12px">Aluguel, alimentação, transporte...</div>`:''}
+      ${(O.gastos||[]).map((g,i)=>`
+        <div class="row" style="padding:8px 0;border-bottom:1px solid var(--bd)">
+          <div>
+            <div style="font-size:13px;font-weight:600">${g.nome}</div>
+            <div style="font-size:10px;color:var(--sub)">${GASTO_CATS[g.categoria]?.icon||'💰'} ${g.categoria||'Outros'}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="font-size:14px;font-weight:700;color:var(--red)">${fmt(g.valor)}</div>
+            <button onclick="delGasto(${i})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px">✕</button>
+          </div>
+        </div>`).join('')}
+    </div>
+
+    <!-- RESUMO PARA WHATSAPP -->
+    <button class="btn bor" onclick="exportarOrcamentoWA()" style="width:100%;padding:12px;justify-content:center;font-size:13px">
+      📲 Exportar orçamento para WhatsApp
+    </button>
+  `;
+}
+
+// Re-render only orcamento without full render
+function renderOrcamentoInline(){
+  if(tab==='orcamento') document.getElementById('page').innerHTML=renderOrcamento();
+}
+
+// Categorias de gasto com ícones e cores
+const GASTO_CATS={
+  'Moradia':      {icon:'🏠',cor:'#60a5fa'},
+  'Alimentação':  {icon:'🍽️',cor:'#f97316'},
+  'Transporte':   {icon:'🚗',cor:'#a78bfa'},
+  'Saúde':        {icon:'❤️',cor:'#f472b6'},
+  'Educação':     {icon:'📚',cor:'#2dd4bf'},
+  'Lazer':        {icon:'🎉',cor:'#fbbf24'},
+  'Vestuário':    {icon:'👕',cor:'#86efac'},
+  'Assinaturas':  {icon:'📱',cor:'#818cf8'},
+  'Investimento': {icon:'📈',cor:'#22c55e'},
+  'Outros':       {icon:'💰',cor:'#94a3b8'},
+};
+
+function openAddRenda(){
+  showModal(`
+    <div class="mh"><div class="mt" style="color:var(--green)">💰 Renda Complementar</div><button class="mx" onclick="closeModal()">✕</button></div>
+    <div class="fi"><label class="fl">Descrição</label>
+      <input class="fn" type="text" id="rNome" placeholder="Ex: Freelance, Aluguel, Bico..."></div>
+    <div class="fn-row">
+      <div class="fi"><label class="fl">Valor (R$)</label>
+        <input class="fn" type="number" id="rValor" value="0" min="0" step="50"></div>
+      <div class="fi"><label class="fl">Categoria</label>
+        <select class="fn" id="rCat">
+          <option>Freelance</option><option>Aluguel</option><option>Dividendos</option>
+          <option>Bico</option><option>Venda</option><option>Outro</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn bge" onclick="saveRenda()" style="flex:1;padding:12px">Adicionar</button>
+      <button class="btn bgh" onclick="closeModal()">Cancelar</button>
+    </div>
+  `);
+}
+
+function saveRenda(){
+  const nome=document.getElementById('rNome').value.trim(); if(!nome)return;
+  if(!S.orcamento.rendaComplementar)S.orcamento.rendaComplementar=[];
+  S.orcamento.rendaComplementar.push({nome,valor:Number(document.getElementById('rValor').value)||0,categoria:document.getElementById('rCat').value});
+  saveState();closeModal();toast('✅ Renda adicionada!');render();
+}
+
+function delRenda(i){
+  S.orcamento.rendaComplementar.splice(i,1);
+  saveState();toast('🗑️ Removido');render();
+}
+
+function openAddGasto(){
+  showModal(`
+    <div class="mh"><div class="mt" style="color:var(--red)">💸 Novo Gasto</div><button class="mx" onclick="closeModal()">✕</button></div>
+    <div class="fi"><label class="fl">Descrição</label>
+      <input class="fn" type="text" id="gNome" placeholder="Ex: Aluguel, Supermercado..."></div>
+    <div class="fn-row">
+      <div class="fi"><label class="fl">Valor (R$)</label>
+        <input class="fn" type="number" id="gValor" value="0" min="0" step="10"></div>
+      <div class="fi"><label class="fl">Categoria</label>
+        <select class="fn" id="gCat">
+          ${Object.entries(GASTO_CATS).map(([k,v])=>`<option value="${k}">${v.icon} ${k}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" style="flex:1;padding:12px;background:var(--red);color:#fff;border:none" onclick="saveGasto()">Adicionar</button>
+      <button class="btn bgh" onclick="closeModal()">Cancelar</button>
+    </div>
+  `);
+}
+
+function saveGasto(){
+  const nome=document.getElementById('gNome').value.trim(); if(!nome)return;
+  if(!S.orcamento.gastos)S.orcamento.gastos=[];
+  S.orcamento.gastos.push({nome,valor:Number(document.getElementById('gValor').value)||0,categoria:document.getElementById('gCat').value||'Outros'});
+  saveState();closeModal();toast('✅ Gasto adicionado!');render();
+}
+
+function delGasto(i){
+  S.orcamento.gastos.splice(i,1);
+  saveState();toast('🗑️ Removido');render();
+}
+
+function exportarOrcamentoWA(){
+  const O=S.orcamento||{};
+  const rendaComp=(O.rendaComplementar||[]).reduce((s,r)=>s+(r.valor||0),0);
+  const totalRenda=(O.rendaPrincipal||0)+rendaComp;
+  const totalGastos=(O.gastos||[]).reduce((s,g)=>s+(g.valor||0),0);
+  const saldo=totalRenda-totalGastos;
+  const lines=[
+    `💵 *ORÇAMENTO — MY WALLET, MY FUTURE*`,
+    `📅 ${mesStr()}`,``,
+    `💼 *Renda Principal:* ${fmt(O.rendaPrincipal||0)}`,
+    ...(O.rendaComplementar||[]).map(r=>`   + ${r.nome}: ${fmt(r.valor)}`),
+    `💰 *Total Renda: ${fmt(totalRenda)}*`,``,
+    `💸 *Gastos do Mês:*`,
+    ...(O.gastos||[]).map(g=>`   • ${g.nome} (${g.categoria}): ${fmt(g.valor)}`),
+    `🔴 *Total Gastos: ${fmt(totalGastos)}*`,``,
+    `${saldo>=0?'✅':'⚠️'} *Saldo: ${fmt(saldo)}*`,
+    saldo>0?`📈 Disponível para investir: ${fmt(saldo)}`:'',``,
+    `_My Wallet, My Future 🚀_`,
+  ].filter(l=>l!==undefined);
+  window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank');
+}
+
+function renderConfig(){
+  return`
+    <div style="font-size:16px;font-weight:700;margin-bottom:16px">⚙️ Configurações</div>
+
+    <!-- Meta -->
+    <div class="card" style="margin-bottom:10px">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">\ud83c\udfaf Meta Principal</div>
+      <div class="fi"><label class="fl">Meta de patrim\u00f4nio em 10 anos (R$)</label><input class="fn" type="number" id="metaInput" value="${S.meta10anos}" min="0" step="10000"></div>
+      <button class="btn bg" onclick="saveMeta()">Salvar meta</button>
+    </div>
+    <!-- Selic -->
+    <div class="card" style="margin-bottom:10px;border-color:#fb923c44">
+      <div style="font-size:11px;color:var(--orange);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">\ud83c\udfe6 Taxa Selic / CDI</div>
+      <div style="font-size:12px;color:var(--sub);margin-bottom:10px;line-height:1.6">Usada para calcular rendimento de CDB, LCI e LCA. Atualize conforme o Banco Central.</div>
+      <div class="fi"><label class="fl">Selic anual atual (%)</label><input class="fn" type="number" id="selicInput" value="${S.selicAnual||14.75}" min="0" step="0.25"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn bg" onclick="saveSelic()" style="flex:1;background:var(--orange)">Salvar Selic</button>
+        <button class="btn bgh" onclick="document.getElementById('selicInput').value='14.75'">Reset</button>
+      </div>
+    </div>
+
+    <!-- Atualização -->
+    <div class="card" style="margin-bottom:10px;border-color:#22c55e30">
+      <div style="font-size:11px;color:var(--green);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">🔄 Atualização do App</div>
+      <div style="font-size:12px;color:var(--sub);margin-bottom:12px;line-height:1.7">
+        Versão atual: <strong style="color:var(--text)">v${APP_VERSION}</strong><br>
+        Para atualizar o app com uma versão nova baixada, substitua o arquivo <code style="background:var(--bd);padding:2px 6px;border-radius:4px;font-size:11px">index.html</code> no Netlify e clique no botão abaixo.
+      </div>
+      <button class="btn bge" onclick="forcarAtualizacao()" style="width:100%;padding:12px;justify-content:center">🔄 Buscar atualização agora</button>
+    </div>
+
+    <!-- Sync / Backup -->
+    <div class="card" style="margin-bottom:10px">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">🔄 Backup & Sincronização</div>
+      <div class="hint" style="background:var(--bd);color:var(--sub);margin-bottom:12px">
+        💡 Para usar em vários dispositivos: exporte os dados aqui e importe no outro aparelho.
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn bg" onclick="exportarDados()" style="width:100%;padding:12px;justify-content:center">📤 Exportar dados (backup)</button>
+        <button class="btn bgh" onclick="document.getElementById('importFile').click()" style="width:100%;padding:12px;justify-content:center">📥 Importar dados</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importarDados(event)">
+        <button class="btn bor" onclick="exportarWA()" style="width:100%;padding:12px;justify-content:center">📲 Relatório no WhatsApp</button>
+      </div>
+    </div>
+
+    <!-- Limpar dados -->
+    <div class="card" style="margin-bottom:10px;border-color:#f8717130">
+      <div style="font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">⚠️ Zona de Perigo</div>
+      <button class="btn bred" onclick="limparDados()" style="width:100%;padding:12px;justify-content:center">🗑️ Limpar todos os dados</button>
+    </div>
+
+    <!-- Sobre -->
+    <div class="card">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">ℹ️ Sobre o App</div>
+      <div style="font-size:13px;color:var(--sub);line-height:1.8">
+        <div>📱 <strong style="color:var(--text)">My Wallet, My Future</strong></div>
+        <div>🏷️ Versão 1.0</div>
+        <div>💼 Tipos suportados: FII, Ação, CDB, LCI, LCA, Tesouro, Fundos, Cripto, Poupança e mais</div>
+        <div>💾 Dados salvos localmente no dispositivo</div>
+      </div>
+    </div>
+  `;
+}
+
+// ─── MODAIS ───────────────────────────────────────────────────────────────────
+function showModal(html){document.getElementById('mbox').innerHTML=html;document.getElementById('modal').style.display='flex'}
+function closeModal(){document.getElementById('modal').style.display='none'}
+function bgClose(e){if(e.target.id==='modal')closeModal()}
+
+function openMetaModal(){
+  showModal(`
+    <div class="mh"><div class="mt" style="color:var(--gold)">🎯 Meta 10 Anos</div><button class="mx" onclick="closeModal()">✕</button></div>
+    <div class="fi"><label class="fl">Patrimônio desejado (R$)</label><input class="fn" type="number" id="mi" value="${S.meta10anos}" min="0" step="10000"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn bg" onclick="saveMetaModal()" style="flex:1;padding:12px">Salvar</button>
+      <button class="btn bgh" onclick="closeModal()">Cancelar</button>
+    </div>
+  `);
+}
+function saveMetaModal(){const v=Number(document.getElementById('mi').value);if(v>0){S.meta10anos=v;saveState();closeModal();toast('✅ Meta atualizada!');render()}}
+function saveMeta(){var v=Number(document.getElementById('metaInput').value);if(v>0){S.meta10anos=v;saveState();toast('\u2705 Meta salva!');render()}}
+function saveSelic(){var v=Number(document.getElementById('selicInput').value);if(v>0){S.selicAnual=v;saveState();toast('\u2705 Selic atualizada: '+v+'% a.a.!');render()}}
+
+// ─── ADD ATIVO ────────────────────────────────────────────────────────────────
+let selectedTipo='fii';
+function openAddAtivo(){
+  selectedTipo='fii';
+  showModal(`
+    <div class="mh"><div class="mt" style="color:var(--gold)">+ Novo Investimento</div><button class="mx" onclick="closeModal()">✕</button></div>
+    <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Escolha o tipo</div>
+    <div class="type-grid" id="typeGrid">
+      ${Object.entries(TIPOS).map(([tp,T])=>`
+        <div class="type-btn${tp==='fii'?' sel':''}" onclick="selTipo('${tp}',this)">
+          <span class="ti">${T.icon}</span>
+          <span class="tl">${T.nome.split(' ').slice(0,2).join(' ')}</span>
+        </div>`).join('')}
+    </div>
+    <div id="addForm"></div>
+  `);
+  buildAddForm('fii');
+}
+
+function selTipo(tp,el){
+  selectedTipo=tp;
+  document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  buildAddForm(tp);
+}
+
+function buildAddForm(tp){
+  var T=TIPOS[tp];
+  var selic=S.selicAnual||SELIC_ANUAL;
+  var corBtnTxt=['#e8a923','#22c55e','#2dd4bf','#4ade80','#86efac'].includes(T.cor)?'#07090c':'#fff';
+  var placeholder=tp==='fii'?'RZAG11':tp==='acao'?'PETR4':tp==='cdb'?'CDB Nubank':'Nome';
+  var defPreco=tp==='fii'?'10':'20';
+  var defDY=tp==='fii'?'12':'10';
+  var defTaxa=tp==='poupanca'?'0.5':'1.0';
+
+  var campoRenda='';
+  if(T.hasCotas){
+    campoRenda='<div class="fn-row">'
+      +'<div class="fi"><label class="fl">Pre\u00e7o da cota (R$)</label><input class="fn" type="number" id="aPreco" value="'+defPreco+'" min="0.01" step="0.01"></div>'
+      +'<div class="fi"><label class="fl">DY anual (%)</label><input class="fn" type="number" id="aDY" value="'+defDY+'" min="0" step="0.01"></div>'
+      +'</div>';
+  } else if(T.hasTaxaAnual){
+    var taxaEfDef=((110/100)*selic).toFixed(2);
+    campoRenda='<div class="fn-row">'
+      +'<div class="fi"><label class="fl">Valor investido (R$)</label><input class="fn" type="number" id="aValor" value="0" min="0" step="100"></div>'
+      +'<div class="fi"><label class="fl">% do CDI (ex: 110, 121...)</label>'
+      +'<input class="fn" type="number" id="aTaxaAnual" value="110" min="0" step="0.5" oninput="atualizaPreviewTaxa(this.value)"></div>'
+      +'</div>'
+      +'<div id="previewTaxa" style="background:#fb923c18;border:1px solid #fb923c44;border-radius:10px;padding:8px 12px;font-size:11px;color:var(--sub);margin-bottom:8px">'
+      +'\ud83d\udcca Taxa efetiva: <strong style="color:var(--orange)" id="taxaEfetivaSpan">~'+taxaEfDef+'% a.a.</strong> (Selic: '+selic+'% a.a.)</div>'
+      +'<div class="fi"><label class="fl">Refer\u00eancia (CDI, IPCA+, Selic...)</label><input class="fn" type="text" id="aRef" value="CDI"></div>';
+  } else {
+    campoRenda='<div class="fn-row">'
+      +'<div class="fi"><label class="fl">Valor investido (R$)</label><input class="fn" type="number" id="aValor" value="0" min="0" step="100"></div>'
+      +'<div class="fi"><label class="fl">Taxa mensal (%)</label><input class="fn" type="number" id="aTaxa" value="'+defTaxa+'" min="0" step="0.01"></div>'
+      +'</div>';
+  }
+  var campoVenc=T.hasVenc?'<div class="fi"><label class="fl">Vencimento (MM/AAAA)</label><input class="fn" type="text" id="aVenc" placeholder="12/2027"></div>':'';
+
+  document.getElementById('addForm').innerHTML=
+    '<div class="fi"><label class="fl">Nome / Ticker</label>'
+    +'<input class="fn" type="text" id="aNome" placeholder="Ex: '+placeholder+'" oninput="this.value=this.value.toUpperCase()"></div>'
+    +campoRenda
+    +campoVenc
+    +'<div class="fi"><label class="fl">Meta para este ativo (R$) — opcional</label><input class="fn" type="number" id="aMeta" value="0" min="0" step="100"></div>'
+    +'<div style="display:flex;gap:8px;margin-top:4px">'
+    +'<button class="btn" style="flex:1;padding:12px;background:'+T.cor+';color:'+corBtnTxt+'" onclick="saveAddAtivo()">Adicionar '+T.icon+'</button>'
+    +'<button class="btn bgh" onclick="closeModal()">Cancelar</button>'
+    +'</div>';
+}
+
+function atualizaPreviewTaxa(pct){
+  var selic=S.selicAnual||SELIC_ANUAL;
+  var ef=((Number(pct)||0)/100*selic).toFixed(2);
+  var el=document.getElementById('taxaEfetivaSpan');
+  if(el) el.textContent='~'+ef+'% a.a.';
+}
+
+function saveAddAtivo(){
+  var tp=selectedTipo, T=TIPOS[tp];
+  var nomeEl=document.getElementById('aNome'); if(!nomeEl)return;
+  var nome=nomeEl.value.trim(); if(!nome)return;
+  var item={id:nid(),tipo:tp,nome:nome,qtdCotas:0,precoAtual:0,dy:0,
+    valorInvestido:0,taxaMensal:0,taxaAnual:0,referencia:'',
+    vencimento:'',metaItem:0,precoMedio:0,totalInvestidoCotas:0};
+  if(T.hasCotas){
+    item.precoAtual=Number((document.getElementById('aPreco')||{}).value)||10;
+    item.dy=Number((document.getElementById('aDY')||{}).value)||0;
+  } else if(T.hasTaxaAnual){
+    item.valorInvestido=Number((document.getElementById('aValor')||{}).value)||0;
+    item.taxaAnual=Number((document.getElementById('aTaxaAnual')||{}).value)||0;
+    item.referencia=((document.getElementById('aRef')||{}).value||'CDI').trim();
+  } else {
+    item.valorInvestido=Number((document.getElementById('aValor')||{}).value)||0;
+    item.taxaMensal=Number((document.getElementById('aTaxa')||{}).value)||0;
+  }
+  if(T.hasVenc) item.vencimento=((document.getElementById('aVenc')||{}).value||'').trim();
+  item.metaItem=Number((document.getElementById('aMeta')||{}).value)||0;
+  S.ativos.push(item);
+  saveState();closeModal();toast('\u2705 '+nome+' adicionado!');render();
+}
+
+function editAtivo(id){
+  var a=S.ativos.find(function(x){return x.id===id;}); if(!a)return;
+  var T=TIPOS[a.tipo];
+  var selic=S.selicAnual||SELIC_ANUAL;
+  var corBtnTxt=['#e8a923','#22c55e','#2dd4bf','#4ade80','#86efac'].includes(T.cor)?'#07090c':'#fff';
+
+  var campoRenda='';
+  if(T.hasCotas){
+    var pmInfo='';
+    if((a.precoMedio||0)>0){
+      pmInfo='<div style="background:'+T.cor+'18;border:1px solid '+T.cor+'33;border-radius:10px;padding:8px 12px;font-size:11px;color:var(--sub);margin-bottom:8px">'
+        +'\ud83d\udcca PM: <strong style="color:'+T.cor+'">'+fmt(a.precoMedio)+'</strong>'
+        +' &nbsp;\u00b7 Inv.: <strong>'+fmt(a.totalInvestidoCotas||0)+'</strong>'
+        +' &nbsp;\u00b7 '+( a.qtdCotas||0)+' cotas'
+        +'<br><small>Use \ud83d\udcb0 Aportar no card para atualizar o pre\u00e7o m\u00e9dio.</small>'
+        +'</div>';
+    }
+    campoRenda='<div class="fn-row">'
+      +'<div class="fi"><label class="fl">Pre\u00e7o atual (R$)</label><input class="fn" type="number" id="ePreco" value="'+a.precoAtual+'" min="0.01" step="0.01"></div>'
+      +'<div class="fi"><label class="fl">DY anual (%)</label><input class="fn" type="number" id="eDY" value="'+(a.dy||0)+'" min="0" step="0.01"></div>'
+      +'</div>'+pmInfo;
+  } else if(T.hasTaxaAnual){
+    var taxaEfEdit=((( a.taxaAnual||110)/100)*selic).toFixed(2);
+    campoRenda='<div class="fn-row">'
+      +'<div class="fi"><label class="fl">Valor investido (R$)</label><input class="fn" type="number" id="eValor" value="'+(a.valorInvestido||0)+'" min="0" step="100"></div>'
+      +'<div class="fi"><label class="fl">% do CDI (ex: 110, 121...)</label>'
+      +'<input class="fn" type="number" id="eTaxaAnual" value="'+(a.taxaAnual||110)+'" min="0" step="0.5" oninput="atualizaPreviewTaxaEdit(this.value)"></div>'
+      +'</div>'
+      +'<div id="previewTaxaEdit" style="background:#fb923c18;border:1px solid #fb923c44;border-radius:10px;padding:8px 12px;font-size:11px;color:var(--sub);margin-bottom:8px">'
+      +'\ud83d\udcca Taxa efetiva: <strong style="color:var(--orange)" id="taxaEfetivaSpanEdit">~'+taxaEfEdit+'% a.a.</strong> (Selic: '+selic+'% a.a.)</div>'
+      +'<div class="fi"><label class="fl">Refer\u00eancia (CDI, IPCA+, Selic...)</label><input class="fn" type="text" id="eRef" value="'+(a.referencia||'CDI')+'"></div>';
+  } else {
+    campoRenda='<div class="fn-row">'
+      +'<div class="fi"><label class="fl">Valor investido (R$)</label><input class="fn" type="number" id="eValor" value="'+(a.valorInvestido||0)+'" min="0" step="100"></div>'
+      +'<div class="fi"><label class="fl">Taxa mensal (%)</label><input class="fn" type="number" id="eTaxa" value="'+(a.taxaMensal||0)+'" min="0" step="0.01"></div>'
+      +'</div>';
+  }
+  var campoVenc=T.hasVenc?'<div class="fi"><label class="fl">Vencimento</label><input class="fn" type="text" id="eVenc" value="'+(a.vencimento||'')+'"></div>':'';
+  var dicaHint=T.hasCotas
+    ?'\ud83d\udca1 Use os bot\u00f5es <strong>+ / \u2212</strong> no card para ajustar cotas, ou <strong>\ud83d\udcb0 Aportar</strong> para registrar compras com pre\u00e7o m\u00e9dio autom\u00e1tico.'
+    :'\ud83d\udca1 Atualize o valor investido mensalmente para acompanhar o crescimento.';
+
+  showModal(
+    '<div class="mh"><div class="mt" style="color:'+T.cor+'">'+T.icon+' Editar '+a.nome+'</div><button class="mx" onclick="closeModal()">\u2715</button></div>'
+    +'<div class="fi"><label class="fl">Nome / Ticker</label><input class="fn" type="text" id="eNome" value="'+a.nome+'" oninput="this.value=this.value.toUpperCase()"></div>'
+    +campoRenda
+    +campoVenc
+    +'<div class="fi"><label class="fl">Meta (R$)</label><input class="fn" type="number" id="eMeta" value="'+(a.metaItem||0)+'" min="0"></div>'
+    +'<div class="hint" style="background:'+T.cor+'10;border:1px solid '+T.cor+'25;color:var(--sub)">'+dicaHint+'</div>'
+    +'<div style="display:flex;gap:8px">'
+    +'<button class="btn" style="flex:2;padding:12px;background:'+T.cor+';color:'+corBtnTxt+'" onclick="saveEditAtivo(\''+id+'\')">Salvar</button>'
+    +'<button class="btn bred" style="flex:1;padding:12px" onclick="delAtivo(\''+id+'\')">Excluir</button>'
+    +'</div>'
+  );
+}
+
+function atualizaPreviewTaxaEdit(pct){
+  var selic=S.selicAnual||SELIC_ANUAL;
+  var ef=((Number(pct)||0)/100*selic).toFixed(2);
+  var el=document.getElementById('taxaEfetivaSpanEdit');
+  if(el) el.textContent='~'+ef+'% a.a.';
+}
+
+function saveEditAtivo(id){
+  var idx=S.ativos.findIndex(function(x){return x.id===id;}); if(idx<0)return;
+  var a=S.ativos[idx], T=TIPOS[a.tipo];
+  var updated=Object.assign({},a);
+  updated.nome=((document.getElementById('eNome')||{}).value||a.nome).trim();
+  updated.metaItem=Number((document.getElementById('eMeta')||{}).value)||0;
+  if(T.hasCotas){
+    updated.precoAtual=Number((document.getElementById('ePreco')||{}).value)||a.precoAtual;
+    updated.dy=Number((document.getElementById('eDY')||{}).value)||0;
+  } else if(T.hasTaxaAnual){
+    updated.valorInvestido=Number((document.getElementById('eValor')||{}).value)||0;
+    updated.taxaAnual=Number((document.getElementById('eTaxaAnual')||{}).value)||0;
+    updated.referencia=((document.getElementById('eRef')||{}).value||'CDI').trim();
+  } else {
+    updated.valorInvestido=Number((document.getElementById('eValor')||{}).value)||0;
+    updated.taxaMensal=Number((document.getElementById('eTaxa')||{}).value)||0;
+  }
+  if(T.hasVenc) updated.vencimento=(document.getElementById('eVenc')||{}).value||a.vencimento;
+  S.ativos[idx]=updated;
+  saveState();closeModal();toast('\u2705 Ativo atualizado!');render();
+}
+
+function delAtivo(id){
+  if(!confirm('Excluir este ativo? Esta ação não pode ser desfeita.'))return;
+  S.ativos=S.ativos.filter(x=>x.id!==id);
+  saveState();closeModal();toast('🗑️ Ativo removido');render();
+}
+
+function adjCotas(id,delta){
+  var a=S.ativos.find(function(x){return x.id===id;}); if(!a)return;
+  a.qtdCotas=Math.max(0,(a.qtdCotas||0)+delta);
+  saveState();render();
+}
+
+var _aporteId='';
+
+function openAporte(id){
+  var a=S.ativos.find(function(x){return x.id===id;}); if(!a)return;
+  _aporteId=id;
+  var T=TIPOS[a.tipo];
+  var pmAtual=a.precoMedio||0;
+  var qtdAtual=a.qtdCotas||0;
+  var totalInv=a.totalInvestidoCotas||0;
+  var corBtnTxt=['#e8a923','#22c55e','#2dd4bf','#4ade80','#86efac'].includes(T.cor)?'#07090c':'#fff';
+  var posHtml=pmAtual>0
+    ?'<div style="background:'+T.cor+'18;border:1px solid '+T.cor+'33;border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:11px;color:var(--sub)">'
+      +'\ud83d\udcca Posi\u00e7\u00e3o atual: <strong style="color:'+T.cor+'">'+qtdAtual+' cotas</strong>'
+      +' &nbsp;\u00b7 PM: <strong>'+fmt(pmAtual)+'</strong>'
+      +' &nbsp;\u00b7 Inv.: <strong>'+fmt(totalInv)+'</strong></div>'
+    :'';
+  showModal(
+    '<div class="mh">'
+    +'<div class="mt" style="color:'+T.cor+'">'+T.icon+' Aportar em '+a.nome+'</div>'
+    +'<button class="mx" onclick="closeModal()">\u2715</button>'
+    +'</div>'
+    +posHtml
+    +'<div class="fi"><label class="fl">Pre\u00e7o de compra hoje (R$)</label>'
+    +'<input class="fn" type="number" id="apPreco" value="'+(a.precoAtual||0)+'" min="0.01" step="0.01" oninput="calcAportePreview()"></div>'
+    +'<div class="fi"><label class="fl">Quantidade de cotas a comprar</label>'
+    +'<input class="fn" type="number" id="apQtd" value="1" min="1" step="1" oninput="calcAportePreview()"></div>'
+    +'<div id="apPreview" style="background:var(--s2);border-radius:12px;padding:12px;margin-bottom:14px;display:none">'
+    +'<div class="row" style="margin-bottom:6px"><span style="font-size:11px;color:var(--muted)">Total do aporte</span><span id="apTotal" style="font-size:14px;font-weight:700;color:var(--green)"></span></div>'
+    +'<div class="row"><span style="font-size:11px;color:var(--muted)">Novo pre\u00e7o m\u00e9dio</span><span id="apPM" style="font-size:14px;font-weight:700;color:'+T.cor+'"></span></div>'
+    +'<div class="row" style="margin-top:6px"><span style="font-size:11px;color:var(--muted)">Total de cotas</span><span id="apTotalCotas" style="font-size:14px;font-weight:700;color:var(--text)"></span></div>'
+    +'</div>'
+    +'<div style="display:flex;gap:8px">'
+    +'<button class="btn" style="flex:1;padding:12px;background:'+T.cor+';color:'+corBtnTxt+'" onclick="saveAporte(\''+id+'\')">\u2705 Confirmar Aporte</button>'
+    +'<button class="btn bgh" onclick="closeModal()">Cancelar</button>'
+    +'</div>'
+  );
+  calcAportePreview();
+}
+
+function calcAportePreview(){
+  var a=S.ativos.find(function(x){return x.id===_aporteId;}); if(!a)return;
+  var precoNovo=Number((document.getElementById('apPreco')||{}).value)||0;
+  var qtdNova=Number((document.getElementById('apQtd')||{}).value)||0;
+  var preview=document.getElementById('apPreview');
+  if(!precoNovo||!qtdNova||!preview)return;
+  var totalAporte=precoNovo*qtdNova;
+  var novoTotalInv=(a.totalInvestidoCotas||0)+totalAporte;
+  var novaQtd=(a.qtdCotas||0)+qtdNova;
+  var novoPM=novaQtd>0?novoTotalInv/novaQtd:precoNovo;
+  preview.style.display='block';
+  document.getElementById('apTotal').textContent=fmt(totalAporte);
+  document.getElementById('apPM').textContent=fmt(novoPM);
+  document.getElementById('apTotalCotas').textContent=novaQtd+' cotas';
+}
+
+function saveAporte(id){
+  var a=S.ativos.find(function(x){return x.id===id;}); if(!a)return;
+  var precoNovo=Number((document.getElementById('apPreco')||{}).value)||0;
+  var qtdNova=Number((document.getElementById('apQtd')||{}).value)||0;
+  if(!precoNovo||!qtdNova){toast('\u26a0\ufe0f Preencha pre\u00e7o e quantidade!');return;}
+  var totalAporte=precoNovo*qtdNova;
+  var novoTotalInv=(a.totalInvestidoCotas||0)+totalAporte;
+  var novaQtd=(a.qtdCotas||0)+qtdNova;
+  a.qtdCotas=novaQtd;
+  a.precoAtual=precoNovo;
+  a.precoMedio=novaQtd>0?novoTotalInv/novaQtd:precoNovo;
+  a.totalInvestidoCotas=novoTotalInv;
+  a.valorInvestido=novoTotalInv;
+  saveState();closeModal();
+  toast('\u2705 Aporte: '+qtdNova+' cotas @ '+fmt(precoNovo)+' | PM: '+fmt(a.precoMedio));
+  render();
+}
+
+// ─── CONSÓRCIO ────────────────────────────────────────────────────────────────
+function openAddCota(){
+  var n=(S.consorcio.cotas||[]).length+1;
+  showModal(
+    '<div class="mh"><div class="mt" style="color:var(--green)">\ud83d\udcb3 Nova Carta</div><button class="mx" onclick="closeModal()">\u2715</button></div>'
+    +'<div class="fi"><label class="fl">Nome</label><input class="fn" type="text" id="cn" value="Carta '+n+'"></div>'
+    +'<div class="fn-row">'
+    +'<div class="fi"><label class="fl">Valor da cota (R$)</label><input class="fn" type="number" id="cv" value="100000" min="0" step="1000"></div>'
+    +'<div class="fi"><label class="fl">Parcela mensal (R$)</label><input class="fn" type="number" id="cpm" value="'+(S.consorcio.parcelaMensal||338)+'" min="0" step="1"></div>'
+    +'</div>'
+    +'<div class="fi"><label class="fl">Parcelas j\u00e1 pagas</label><input class="fn" type="number" id="cp" value="0" min="0"></div>'
+    +'<div style="display:flex;gap:8px">'
+    +'<button class="btn bge" onclick="saveAddCota()" style="flex:1;padding:12px">Adicionar</button>'
+    +'<button class="btn bgh" onclick="closeModal()">Cancelar</button>'
+    +'</div>'
+  );
+}
+function saveAddCota(){
+  if(!S.consorcio.cotas)S.consorcio.cotas=[];
+  S.consorcio.cotas.push({
+    id:nid(),
+    nome:(document.getElementById('cn').value||'Carta').trim(),
+    valorCota:Number(document.getElementById('cv').value)||100000,
+    parcelaMensal:Number(document.getElementById('cpm').value)||338,
+    parcelasPagas:Number(document.getElementById('cp').value)||0
+  });
+  saveState();closeModal();toast('\u2705 Carta adicionada!');render();
+}
+function editCota(id){
+  var c=(S.consorcio.cotas||[]).find(function(x){return x.id===id;}); if(!c)return;
+  showModal(
+    '<div class="mh"><div class="mt" style="color:var(--green)">\u270f\ufe0f '+c.nome+'</div><button class="mx" onclick="closeModal()">\u2715</button></div>'
+    +'<div class="fi"><label class="fl">Nome</label><input class="fn" type="text" id="cn2" value="'+c.nome+'"></div>'
+    +'<div class="fn-row">'
+    +'<div class="fi"><label class="fl">Valor da cota (R$)</label><input class="fn" type="number" id="cv2" value="'+(c.valorCota||100000)+'" min="0" step="1000"></div>'
+    +'<div class="fi"><label class="fl">Parcela mensal (R$)</label><input class="fn" type="number" id="cpm2" value="'+(c.parcelaMensal||S.consorcio.parcelaMensal||338)+'" min="0" step="1"></div>'
+    +'</div>'
+    +'<div class="fi"><label class="fl">Parcelas pagas</label><input class="fn" type="number" id="cp2" value="'+(c.parcelasPagas||0)+'" min="0"></div>'
+    +'<div style="display:flex;gap:8px">'
+    +'<button class="btn bge" onclick="saveEditCota(\''+id+'\')" style="flex:2;padding:12px">Salvar</button>'
+    +'<button class="btn bred" style="flex:1;padding:12px" onclick="delCota(\''+id+'\')">Excluir</button>'
+    +'</div>'
+  );
+}
+function saveEditCota(id){
+  S.consorcio.cotas=(S.consorcio.cotas||[]).map(function(c){
+    if(c.id!==id)return c;
+    return Object.assign({},c,{
+      nome:(document.getElementById('cn2').value||c.nome).trim(),
+      valorCota:Number(document.getElementById('cv2').value)||c.valorCota,
+      parcelaMensal:Number(document.getElementById('cpm2').value)||c.parcelaMensal||338,
+      parcelasPagas:Number(document.getElementById('cp2').value)||0
+    });
+  });
+  saveState();closeModal();toast('\u2705 Carta atualizada!');render();
+}
+function delCota(id){
+  if(!confirm('Excluir esta carta?'))return;
+  S.consorcio.cotas=(S.consorcio.cotas||[]).filter(c=>c.id!==id);
+  saveState();closeModal();toast('🗑️ Carta removida');render();
+}
+function adjParcelas(id,delta){
+  S.consorcio.cotas=(S.consorcio.cotas||[]).map(c=>c.id===id?{...c,parcelasPagas:Math.max(0,(c.parcelasPagas||0)+delta)}:c);
+  saveState();render();
+}
+function updCons(key,val){S.consorcio[key]=Math.max(0,Number(val));saveState();}
+
+function openContemplacao(id){
+  const c=(S.consorcio.cotas||[]).find(x=>x.id===id); if(!c)return;
+  const hoje=new Date().toLocaleDateString('pt-BR');
+  showModal(`
+    <div class="mh"><div class="mt" style="color:var(--gold)">🏆 Contemplação — ${c.nome}</div><button class="mx" onclick="closeModal()">✕</button></div>
+    <div style="background:#e8a92310;border:1px solid #e8a92325;border-radius:12px;padding:12px;margin-bottom:16px;font-size:12px;color:var(--sub);line-height:1.7">
+      🎉 <strong style="color:var(--gold)">Parabéns!</strong> Registre os dados da sua contemplação. O valor da venda será adicionado automaticamente ao CDB.
+    </div>
+    <div class="fi"><label class="fl">Data da contemplação</label>
+      <input class="fn" type="text" id="ctData" value="${hoje}" placeholder="DD/MM/AAAA"></div>
+    <div class="fn-row">
+      <div class="fi"><label class="fl">Valor da carta (R$)</label>
+        <input class="fn" type="number" id="ctValorCarta" value="${c.valorCota||100000}" min="0" step="1000"></div>
+      <div class="fi"><label class="fl">% de venda da carta</label>
+        <input class="fn" type="number" id="ctPct" value="35" min="1" max="100" step="1"
+          oninput="document.getElementById('ctPreview').textContent='R$ '+((Number(this.value)/100)*(Number(document.getElementById('ctValorCarta').value)||0)).toLocaleString('pt-BR',{minimumFractionDigits:2})"></div>
+    </div>
+    <div style="background:var(--s2);border-radius:12px;padding:12px;margin-bottom:14px;text-align:center">
+      <div style="font-size:10px;color:var(--muted);margin-bottom:4px">Valor que entra no CDB</div>
+      <div id="ctPreview" style="font-size:22px;font-weight:700;color:var(--green)">R$ ${((35/100)*(c.valorCota||100000)).toLocaleString('pt-BR',{minimumFractionDigits:2})}</div>
+    </div>
+    <div class="fi"><label class="fl">Observações (opcional)</label>
+      <input class="fn" type="text" id="ctObs" placeholder="Ex: Usado para comprar carta nova..."></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" style="flex:1;padding:12px;background:linear-gradient(135deg,#e8a923,#f59e0b);color:#07090c;border:none;font-size:13px" onclick="salvarContemplacao('${id}')">✅ Confirmar</button>
+      <button class="btn bgh" onclick="closeModal()">Cancelar</button>
+    </div>
+  `);
+}
+
+function salvarContemplacao(id){
+  const valorCarta=Number(document.getElementById('ctValorCarta').value)||0;
+  const pctVenda=Number(document.getElementById('ctPct').value)||35;
+  const valorVenda=Math.round(valorCarta*(pctVenda/100));
+  const data=document.getElementById('ctData').value.trim();
+  const obs=document.getElementById('ctObs').value.trim();
+  // Marca carta como contemplada
+  S.consorcio.cotas=(S.consorcio.cotas||[]).map(c=>c.id===id?{
+    ...c, contemplada:true, dataContemplacao:data,
+    valorVenda, cdbDestino:valorVenda, obs
+  }:c);
+  // Adiciona ao CDB acumulado automaticamente
+  S.consorcio.cdbAcumulado=(S.consorcio.cdbAcumulado||0)+valorVenda;
+  saveState(); closeModal();
+  toast(`🏆 Contemplação registrada! +${fmtK(valorVenda)} no CDB`);
+  render();
+}
+
+function reiniciarCota(id){
+  const c=(S.consorcio.cotas||[]).find(x=>x.id===id); if(!c)return;
+  showModal(`
+    <div class="mh"><div class="mt" style="color:var(--green)">🔄 Reiniciar Carta</div><button class="mx" onclick="closeModal()">✕</button></div>
+    <div style="background:#22c55e10;border:1px solid #22c55e25;border-radius:12px;padding:12px;margin-bottom:16px;font-size:12px;color:var(--sub);line-height:1.7">
+      A carta <strong style="color:var(--green)">${c.nome}</strong> será reiniciada como uma nova carta ativa. O histórico de contemplação fica salvo.
+    </div>
+    <div class="fi"><label class="fl">Nome da nova carta</label>
+      <input class="fn" type="text" id="rnNome" value="${c.nome} (nova)"></div>
+    <div class="fn-row">
+      <div class="fi"><label class="fl">Valor da nova cota (R$)</label>
+        <input class="fn" type="number" id="rnValor" value="${c.valorCota||100000}" min="0" step="1000"></div>
+      <div class="fi"><label class="fl">Parcelas pagas</label>
+        <input class="fn" type="number" id="rnParcelas" value="0" min="0"></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn bge" onclick="confirmarReiniciar('${id}')" style="flex:1;padding:12px">🔄 Reiniciar</button>
+      <button class="btn bgh" onclick="closeModal()">Cancelar</button>
+    </div>
+  `);
+}
+
+function confirmarReiniciar(id){
+  const nome=document.getElementById('rnNome').value.trim();
+  const valorCota=Number(document.getElementById('rnValor').value)||100000;
+  const parcelasPagas=Number(document.getElementById('rnParcelas').value)||0;
+  // Salva histórico da carta anterior
+  const anterior=(S.consorcio.cotas||[]).find(x=>x.id===id);
+  if(!S.consorcio.historicoCont)S.consorcio.historicoCont=[];
+  S.consorcio.historicoCont.push({...anterior, arquivada:true, dataArquivamento:new Date().toLocaleDateString('pt-BR')});
+  // Substitui pela nova
+  S.consorcio.cotas=(S.consorcio.cotas||[]).map(c=>c.id===id?{
+    id:nid(), nome, valorCota, parcelasPagas, contemplada:false
+  }:c);
+  saveState(); closeModal(); toast('✅ Nova carta iniciada!'); render();
+}
+
+// ─── SISTEMA DE ATUALIZAÇÃO ───────────────────────────────────────────────────
+const APP_VERSION='1.1.0';
+
+function checkUpdate(){
+  // Verifica versão salva
+  const savedVersion=localStorage.getItem('mywallet_version');
+  if(savedVersion&&savedVersion!==APP_VERSION){
+    showUpdateBanner();
+  }
+  localStorage.setItem('mywallet_version',APP_VERSION);
+}
+
+function showUpdateBanner(){
+  const banner=document.createElement('div');
+  banner.id='updateBanner';
+  banner.innerHTML=`
+    <div style="position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:1200px;background:linear-gradient(135deg,#e8a923,#f59e0b);color:#07090c;padding:10px 16px;z-index:50;display:flex;justify-content:space-between;align-items:center;font-family:'Sora',sans-serif">
+      <div>
+        <div style="font-size:12px;font-weight:700">🎉 App atualizado! v${APP_VERSION}</div>
+        <div style="font-size:10px;opacity:.8">Novidades disponíveis</div>
+      </div>
+      <button onclick="document.getElementById('updateBanner').remove()"
+        style="background:rgba(0,0,0,.2);border:none;color:#07090c;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif">OK</button>
+    </div>`;
+  document.body.appendChild(banner);
+  // Adjust header margin
+  document.getElementById('header').style.top='42px';
+}
+
+function forcarAtualizacao(){
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.getRegistrations().then(regs=>{
+      regs.forEach(r=>r.update());
+      toast('🔄 Verificando atualizações...');
+      setTimeout(()=>{
+        caches.keys().then(keys=>Promise.all(keys.map(k=>caches.delete(k)))).then(()=>{
+          toast('✅ Cache limpo! Recarregando...');
+          setTimeout(()=>location.reload(true),1000);
+        });
+      },1500);
+    });
+  } else {
+    location.reload(true);
+  }
+}
+
+// ─── EXPORT / IMPORT ─────────────────────────────────────────────────────────
+function exportarDados(){
+  const data=JSON.stringify(S,null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`mywallet_backup_${mesKey()}.json`; a.click();
+  URL.revokeObjectURL(url);
+  toast('✅ Backup exportado!');
+}
+
+function importarDados(event){
+  const file=event.target.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(data.ativos&&data.meta10anos){
+        if(confirm('Substituir todos os dados atuais pelos dados do backup?')){
+          S=data; saveState(); toast('✅ Dados importados!'); render();
+        }
+      } else { toast('❌ Arquivo inválido'); }
+    } catch{ toast('❌ Erro ao importar'); }
+  };
+  reader.readAsText(file);
+  event.target.value='';
+}
+
+function limparDados(){
+  if(confirm('⚠️ Apagar TODOS os dados? Esta ação não pode ser desfeita!')){
+    if(confirm('Tem certeza absoluta? Todos os seus dados serão perdidos.')){
+      localStorage.removeItem(SK); S=defState(); saveState(); toast('🗑️ Dados apagados'); render();
+    }
+  }
+}
+
+// ─── WHATSAPP EXPORT ─────────────────────────────────────────────────────────
+function exportarWA(){
+  const t=totals(), ano=new Date().getFullYear();
+  const lines=[
+    `💼 *MY WALLET, MY FUTURE*`,
+    `📅 ${mesStr()}`,``,
+    `🏆 *PATRIMÔNIO: ${fmtK(t.totalAcum)}*`,
+    `💰 Renda mensal: ${fmt(t.totalRenda)}`,
+    `📈 Renda anual: ${fmtK(t.totalRenda*12)}`,
+    `🎯 Meta: ${fmtK(S.meta10anos)} (${pct(t.totalAcum,S.meta10anos).toFixed(1)}%)`,``,
+  ];
+  // Agrupar por tipo
+  const grupos={};
+  S.ativos.forEach(a=>{
+    if(!grupos[a.tipo])grupos[a.tipo]=[];
+    grupos[a.tipo].push(a);
+  });
+  Object.entries(grupos).forEach(([tp,ativos])=>{
+    const T=TIPOS[tp];
+    const acum=ativos.reduce((s,a)=>s+ativoValor(a),0);
+    const renda=ativos.reduce((s,a)=>s+ativoRenda(a),0);
+    lines.push(`${T.icon} *${T.nome}*`);
+    lines.push(`   Patrimônio: ${fmtK(acum)} · Renda: ${fmt(renda)}/mês`);
+    ativos.forEach(a=>{
+      const T2=TIPOS[a.tipo];
+      if(T2.hasCotas) lines.push(`   • ${a.nome}: ${a.qtdCotas} cotas = ${fmtK(ativoValor(a))}`);
+      else lines.push(`   • ${a.nome}: ${fmtK(a.valorInvestido)} · ${a.taxaMensal}%/mês${a.vencimento?' · venc '+a.vencimento:''}`);
+    });
+    lines.push('');
+  });
+  // Consórcio
+  if(S.consorcio.cdbAcumulado>0||S.consorcio.cotas?.length>0){
+    lines.push(`💳 *Consórcio / CDB*`);
+    lines.push(`   CDB: ${fmtK(S.consorcio.cdbAcumulado)} · Renda: ${fmt(S.consorcio.rendaCDB)}/mês`);
+    (S.consorcio.cotas||[]).forEach(c=>{
+      const vPago=(c.parcelasPagas||0)*(S.consorcio.parcelaMensal||0);
+      lines.push(`   • ${c.nome}: ${c.parcelasPagas} parcelas pagas = ${fmtK(vPago)}`);
+    });
+    lines.push('');
+  }
+  lines.push(`_Gerado pelo app My Wallet, My Future 🚀_`);
+  window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank');
+}
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+function goTab(t){tab=t;document.getElementById('page').scrollTop=0;render()}
+
+// ─── SERVICE WORKER ───────────────────────────────────────────────────────────
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js')
+      .then(()=>{document.getElementById('sync-status').textContent='✅ Offline OK';document.getElementById('sync-status').style.color='var(--green)'})
+      .catch(()=>{});
+  });
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+const loaded=loadState();
+S=migrateState(loaded)||defState();
+checkUpdate();
+goTab('resumo');
+</script>
+</body>
+</html>
